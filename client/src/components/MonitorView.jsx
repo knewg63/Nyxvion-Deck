@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Eye,
   Hand,
+  Loader2,
   Maximize2,
   Minimize2,
   Monitor,
@@ -17,7 +18,14 @@ const QUALITY_PRESETS = [
   { id: 'sharp', label: 'Keskin', fps: 30, quality: 82, max_width: 1920 },
 ];
 
-export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) {
+export function MonitorView({
+  token,
+  apiFetch,
+  agentStatus,
+  onOpenAgentSetup,
+  isFullscreen,
+  setIsFullscreen,
+}) {
   const [monitors, setMonitors] = useState([]);
   const [selectedMonitor, setSelectedMonitor] = useState(1);
   const [presetId, setPresetId] = useState('balanced');
@@ -25,8 +33,14 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
   const [touchMode, setTouchMode] = useState('touch');
   const [autoLandscape, setAutoLandscape] = useState(true);
   const [showControls, setShowControls] = useState(false);
+  const [hasFrame, setHasFrame] = useState(false);
 
-  const [streamStats, setStreamStats] = useState({ fps: 0, width: 1280, height: 720, connected: false });
+  const [streamStats, setStreamStats] = useState({
+    fps: 0,
+    width: 1280,
+    height: 720,
+    connected: false,
+  });
   const [statusReason, setStatusReason] = useState('');
   const [touchMarker, setTouchMarker] = useState(null);
 
@@ -36,18 +50,24 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
   const decodingRef = useRef(false);
   const fpsCounterRef = useRef({ frames: 0, lastAt: performance.now() });
   const touchStateRef = useRef({ mode: 'idle', startX: 0, startY: 0, moved: false, startAt: 0 });
+  const pointerDownRef = useRef(false);
+
+  // Refs for initial WS handshake so live monitor/preset switches do NOT tear down the socket
+  const initialConfigRef = useRef({ monitor: 1, presetId: 'balanced' });
+  initialConfigRef.current = { monitor: selectedMonitor, presetId };
 
   const loadMonitors = useCallback(async () => {
     try {
       const data = await apiFetch('/api/screen/monitors');
-      setMonitors(data.monitors || []);
-      if (data.monitors?.length && !data.monitors.some((m) => m.index === selectedMonitor)) {
-        setSelectedMonitor(data.monitors[0].index);
+      const list = data.monitors || [];
+      setMonitors(list);
+      if (list.length > 0) {
+        setSelectedMonitor((prev) => (list.some((m) => m.index === prev) ? prev : list[0].index));
       }
     } catch {
       // Handled gracefully
     }
-  }, [apiFetch, selectedMonitor]);
+  }, [apiFetch]);
 
   useEffect(() => {
     loadMonitors();
@@ -58,7 +78,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
     const mq = window.matchMedia('(orientation: landscape)');
     const syncOrientation = () => {
       const isMobileLike =
-        window.matchMedia('(pointer: coarse)').matches ||
+        window.matchMedia('(pointer: coarse)').matches &&
         Math.min(window.innerWidth, window.innerHeight) < 768;
       if (isMobileLike) {
         setIsFullscreen(mq.matches);
@@ -79,19 +99,22 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
         await document.exitFullscreen();
       }
     } catch {
-      // iOS Safari fallback uses CSS fixed inset-0
+      // Fallback uses fixed inset-0
     }
   };
 
+  // Persistent binary WebSocket — live config updates sent via screen.config without reconnecting
   useEffect(() => {
     if (!token || !streaming) {
       setStreamStats((prev) => ({ ...prev, connected: false, fps: 0 }));
+      setHasFrame(false);
       return undefined;
     }
 
-    const preset = QUALITY_PRESETS.find((p) => p.id === presetId) || QUALITY_PRESETS[1];
+    const { monitor, presetId: pId } = initialConfigRef.current;
+    const preset = QUALITY_PRESETS.find((p) => p.id === pId) || QUALITY_PRESETS[1];
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const url = `${proto}://${window.location.host}/ws/screen?token=${encodeURIComponent(token)}&monitor=${selectedMonitor}&fps=${preset.fps}&quality=${preset.quality}&max_width=${preset.max_width}`;
+    const url = `${proto}://${window.location.host}/ws/screen?token=${encodeURIComponent(token)}&monitor=${monitor}&fps=${preset.fps}&quality=${preset.quality}&max_width=${preset.max_width}`;
     const ws = new WebSocket(url);
     ws.binaryType = 'arraybuffer';
     wsRef.current = ws;
@@ -111,7 +134,9 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
               height: msg.payload.height || prev.height,
             }));
           } else if (msg.type === 'screen.status' && msg.payload) {
-            setStatusReason(msg.payload.available ? '' : msg.payload.reason || 'Yakalama duraklatıldı');
+            setStatusReason(
+              msg.payload.available ? '' : msg.payload.reason || 'Yakalama duraklatıldı'
+            );
           }
         } catch {
           // ignore
@@ -143,6 +168,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
           }
         }
         bitmap.close();
+        setHasFrame(true);
 
         fpsCounterRef.current.frames += 1;
         const now = performance.now();
@@ -168,7 +194,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
       ws.close();
       wsRef.current = null;
     };
-  }, [token, streaming, selectedMonitor, presetId]);
+  }, [token, streaming]);
 
   const sendScreenMsg = (type, payload) => {
     const ws = wsRef.current;
@@ -240,7 +266,6 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
 
   const handleTouchMove = (e) => {
     if (touchMode !== 'touch' || touchStateRef.current.mode !== 'one' || e.touches.length !== 1) return;
-    e.preventDefault();
     const t = e.touches[0];
     if (Math.hypot(t.clientX - touchStateRef.current.startX, t.clientY - touchStateRef.current.startY) > 4) {
       touchStateRef.current.moved = true;
@@ -259,17 +284,32 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
     touchStateRef.current.mode = 'idle';
   };
 
+  // Full desktop pointer click + drag support
   const handlePointerDown = (e) => {
     if (e.pointerType === 'touch' || touchMode !== 'touch') return;
     const mapped = mapPoint(e.clientX, e.clientY);
     if (!mapped) return;
+    pointerDownRef.current = true;
     showRipple(mapped.px, mapped.py);
-    sendScreenMsg('screen.touch_tap', {
+    sendScreenMsg('screen.touch_down', {
       x: mapped.x,
       y: mapped.y,
       button: e.button === 2 ? 'right' : 'left',
-      count: 1,
     });
+  };
+
+  const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch' || !pointerDownRef.current || touchMode !== 'touch') return;
+    const mapped = mapPoint(e.clientX, e.clientY);
+    if (mapped) {
+      sendScreenMsg('screen.touch_move', { x: mapped.x, y: mapped.y });
+    }
+  };
+
+  const handlePointerUp = (e) => {
+    if (e.pointerType === 'touch' || !pointerDownRef.current) return;
+    pointerDownRef.current = false;
+    sendScreenMsg('screen.touch_up', { button: e.button === 2 ? 'right' : 'left' });
   };
 
   return (
@@ -278,19 +318,34 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 bg-black flex flex-col justify-center items-center'
-          : 'space-y-3 pb-4 fade-up'
+          : 'flex flex-col gap-3 lg:h-full fade-up'
       }
     >
       {!isFullscreen ? (
-        <div className="panel p-3.5 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="panel p-3.5 space-y-3 flex-none">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="icon-btn shrink-0 cursor-default">
                 <Monitor className="w-4 h-4 text-[#ececee]" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-[#ececee]">İkinci Monitör</div>
-                <div className="text-[11px] num text-[#5f5f69]">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[#ececee]">
+                    {agentStatus?.connected
+                      ? `Canlı PC Ekranı · ${agentStatus.hostname}`
+                      : 'İkinci Monitör (Sanal Önizleme)'}
+                  </span>
+                  {!agentStatus?.connected && onOpenAgentSetup && (
+                    <button
+                      type="button"
+                      onClick={onOpenAgentSetup}
+                      className="text-[11px] text-[#a1a1aa] hover:text-[#ececee] underline cursor-pointer"
+                    >
+                      Gerçek PC Bağla
+                    </button>
+                  )}
+                </div>
+                <div className="text-[11px] num text-[#6c6c78]">
                   {streamStats.connected
                     ? `${streamStats.fps} FPS · ${streamStats.width}×${streamStats.height}`
                     : 'Duraklatıldı'}
@@ -302,10 +357,10 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
               <button
                 type="button"
                 onClick={() => setTouchMode((m) => (m === 'touch' ? 'view' : 'touch'))}
-                className={`px-2.5 py-1.5 rounded-[11px] text-[11px] font-medium border flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[11px] text-xs font-medium border flex items-center gap-1.5 transition cursor-pointer ${
                   touchMode === 'touch'
                     ? 'bg-[#ececee] text-[#09090b] border-[#ececee]'
-                    : 'bg-[#17171a] text-[#a1a1aa] border-white/[0.06]'
+                    : 'bg-[#17171a] text-[#a1a1aa] border-white/[0.07]'
                 }`}
                 title="Dokunmatik Koordinat Eşleme"
               >
@@ -317,6 +372,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
                 type="button"
                 onClick={() => setStreaming((s) => !s)}
                 className="icon-btn"
+                aria-label={streaming ? 'Yayını Durdur' : 'Yayını Başlat'}
                 title={streaming ? 'Yayını Durdur' : 'Yayını Başlat'}
               >
                 {streaming ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -327,6 +383,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
                 onClick={() => setShowControls((v) => !v)}
                 data-active={showControls}
                 className="icon-btn"
+                aria-label="Akış Ayarları"
                 title="Akış Ayarları"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -336,7 +393,8 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
                 type="button"
                 onClick={toggleFullscreen}
                 className="icon-btn"
-                title="Tam Ekran Monitör Modu"
+                aria-label="Tam Ekran Monitör Modu"
+                title="Tam Ekran"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -345,60 +403,62 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
 
           {showControls && (
             <div className="inset p-3.5 space-y-3 fade-up">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="eyebrow">Ekran Kaynağı</span>
-                  <button
-                    type="button"
-                    onClick={loadMonitors}
-                    className="text-[11px] text-[#a1a1aa] hover:text-[#ececee] inline-flex items-center gap-1 cursor-pointer"
-                    title="Ekranları Yenile"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                    <span>Yenile</span>
-                  </button>
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {monitors.map((m) => (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="eyebrow">Ekran Kaynağı</span>
                     <button
-                      key={m.index}
                       type="button"
-                      onClick={() => switchMonitorLive(m.index)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] border transition cursor-pointer ${
-                        selectedMonitor === m.index
-                          ? 'bg-[#ececee] text-[#09090b] border-[#ececee] font-medium'
-                          : 'bg-[#17171a] text-[#a1a1aa] border-white/[0.06] hover:text-[#ececee]'
-                      }`}
+                      onClick={loadMonitors}
+                      className="text-[11px] text-[#a1a1aa] hover:text-[#ececee] inline-flex items-center gap-1 cursor-pointer"
                     >
-                      {m.label}
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Yenile</span>
                     </button>
-                  ))}
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {monitors.map((m) => (
+                      <button
+                        key={m.index}
+                        type="button"
+                        onClick={() => switchMonitorLive(m.index)}
+                        className={`px-3 py-1.5 rounded-xl text-xs border transition cursor-pointer ${
+                          selectedMonitor === m.index
+                            ? 'bg-[#ececee] text-[#09090b] border-[#ececee] font-medium'
+                            : 'bg-[#17171a] text-[#a1a1aa] border-white/[0.07] hover:text-[#ececee]'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="eyebrow block">Kalite / FPS</span>
+                  <div className="seg">
+                    {QUALITY_PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        data-active={presetId === p.id}
+                        onClick={() => applyPresetLive(p.id)}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               <div className="divider" />
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="eyebrow">Kalite / FPS</span>
-                <div className="seg">
-                  {QUALITY_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      data-active={presetId === p.id}
-                      onClick={() => applyPresetLive(p.id)}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="flex items-center justify-between text-xs text-[#a1a1aa]">
-                <span>Yatay Çevirmede Otomatik Tam Ekran</span>
+                <span>Yatay Çevirmede Otomatik Tam Ekran (Mobil)</span>
                 <button
                   type="button"
                   role="switch"
+                  aria-label="Yatay çevirmede otomatik tam ekran"
                   aria-checked={autoLandscape}
                   data-on={autoLandscape}
                   onClick={() => setAutoLandscape((v) => !v)}
@@ -410,9 +470,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
         </div>
       ) : (
         <div className="fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#111113]/90 backdrop-blur-xl border border-white/10 shadow-2xl">
-          <span className="text-[11px] num text-[#a1a1aa] px-1.5">
-            {streamStats.fps} FPS
-          </span>
+          <span className="text-[11px] num text-[#a1a1aa] px-1.5">{streamStats.fps} FPS</span>
           <button
             type="button"
             onClick={() => setTouchMode((m) => (m === 'touch' ? 'view' : 'touch'))}
@@ -425,6 +483,7 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
           <button
             type="button"
             onClick={toggleFullscreen}
+            aria-label="Tam Ekrandan Çık"
             className="p-1.5 rounded-full bg-[#1c1c20] text-[#ececee] hover:bg-[#27272d] cursor-pointer"
             title="Tam Ekrandan Çık"
           >
@@ -433,14 +492,16 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
         </div>
       )}
 
+      {/* Viewport-fitted Display Canvas Stage */}
       <div
-        className={`relative flex items-center justify-center overflow-hidden select-none ${
-          isFullscreen
-            ? 'w-full h-full bg-black'
-            : 'panel p-2.5 min-h-[240px] sm:min-h-[340px]'
+        className={`relative flex-1 min-h-[240px] flex items-center justify-center overflow-hidden select-none ${
+          isFullscreen ? 'w-full h-full bg-black' : 'panel p-3'
         }`}
       >
-        <div className="relative flex items-center justify-center w-full h-full">
+        <div
+          className="relative flex items-center justify-center max-w-full max-h-full h-full"
+          style={{ aspectRatio: `${streamStats.width} / ${streamStats.height}` }}
+        >
           <canvas
             ref={canvasRef}
             onTouchStart={handleTouchStart}
@@ -448,9 +509,11 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
             onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={handlePointerUp}
             onContextMenu={(e) => e.preventDefault()}
-            style={{ aspectRatio: `${streamStats.width} / ${streamStats.height}` }}
-            className={`max-w-full max-h-full w-auto h-auto rounded-[14px] bg-[#09090b] touch-none ${
+            className={`w-full h-full rounded-[14px] bg-[#09090b] touch-none block ${
               touchMode === 'touch' ? 'cursor-crosshair' : 'cursor-default'
             }`}
           />
@@ -460,6 +523,13 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
               className="ripple absolute w-6 h-6 rounded-full border-2 border-white/80 bg-white/15 pointer-events-none"
               style={{ left: touchMarker.x, top: touchMarker.y }}
             />
+          )}
+
+          {streaming && !hasFrame && !statusReason && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#09090b]/85 rounded-[14px] gap-2.5">
+              <Loader2 className="w-5 h-5 text-[#a1a1aa] animate-spin" />
+              <span className="text-xs text-[#a1a1aa]">Ekran akışı bağlanıyor...</span>
+            </div>
           )}
 
           {!streaming && (
@@ -484,9 +554,9 @@ export function MonitorView({ token, apiFetch, isFullscreen, setIsFullscreen }) 
       </div>
 
       {!isFullscreen && (
-        <div className="px-1 text-[11px] text-[#5f5f69] flex items-center justify-between gap-2">
+        <div className="flex-none px-1 text-[11px] text-[#6c6c78] flex flex-wrap items-center justify-between gap-2">
           <span>Dokunma: Sol Tık · Sürükleme: Taşıma · 2 Parmak: Sağ Tık</span>
-          <span className="shrink-0">Yatay → Tam ekran</span>
+          <span>Canlı monitör ve kalite geçişi desteklenir</span>
         </div>
       )}
     </div>

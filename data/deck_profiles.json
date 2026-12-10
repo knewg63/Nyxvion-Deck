@@ -1,0 +1,77 @@
+{
+  "active_profile": "default",
+  "profiles": {
+    "default": {
+      "id": "default",
+      "name": "Ana Konsol",
+      "rows": 3,
+      "cols": 4,
+      "buttons": [
+        {
+          "id": "btn_browser",
+          "slot": 0,
+          "label": "Tarayıcı",
+          "icon": "globe",
+          "color": "#E4E4E7",
+          "action": { "type": "url", "target": "https://google.com" }
+        },
+        {
+          "id": "btn_copy",
+          "slot": 1,
+          "label": "Kopyala",
+          "icon": "copy",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["ctrl", "c"] }
+        },
+        {
+          "id": "btn_paste",
+          "slot": 2,
+          "label": "Yapıştır",
+          "icon": "clipboard",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["ctrl", "v"] }
+        },
+        {
+          "id": "btn_desktop",
+          "slot": 3,
+          "label": "Masaüstü",
+          "icon": "monitor",
+          "color": "#D4D4D8",
+          "action": { "type": "hotkey", "keys": ["win", "d"] }
+        },
+        {
+          "id": "btn_alttab",
+          "slot": 4,
+          "label": "Pencere",
+          "icon": "layers",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["alt", "tab"] }
+        },
+        {
+          "id": "btn_snip",
+          "slot": 5,
+          "label": "Ekran G.",
+          "icon": "camera",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["win", "shift", "s"] }
+        },
+        {
+          "id": "btn_taskmgr",
+          "slot": 6,
+          "label": "Görev Yön.",
+          "icon": "activity",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["ctrl", "shift", "esc"] }
+        },
+        {
+          "id": "btn_undo",
+          "slot": 7,
+          "label": "Geri Al",
+          "icon": "undo",
+          "color": "#A1A1AA",
+          "action": { "type": "hotkey", "keys": ["ctrl", "z"] }
+        }
+      ]
+    }
+  }
+}

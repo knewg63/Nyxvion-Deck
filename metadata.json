@@ -1,0 +1,8 @@
+{
+  "name": "Nyxvion Decks",
+  "description": "Low-latency wireless PC controller, customizable Stream Deck, system telemetry console, and secondary display.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

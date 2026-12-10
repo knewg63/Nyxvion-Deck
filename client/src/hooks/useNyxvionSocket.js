@@ -9,10 +9,33 @@ export function useNyxvionSocket() {
   const [deviceInfo, setDeviceInfo] = useState(null);
   const [latencyMs, setLatencyMs] = useState(null);
 
-  const [audio, setAudio] = useState({ volume: 50, muted: false, supported: true });
-  const [nowPlaying, setNowPlaying] = useState({ available: false, title: null, artist: null });
+  const [audio, setAudio] = useState({ volume: 64, muted: false, supported: true });
+  const [nowPlaying, setNowPlaying] = useState({
+    available: false,
+    title: null,
+    artist: null,
+    playing: false,
+  });
   const [telemetry, setTelemetry] = useState(null);
   const [deckStore, setDeckStore] = useState({ active_profile: 'default', profiles: {} });
+  const [desktopState, setDesktopState] = useState({
+    cursorX: 0.5,
+    cursorY: 0.48,
+    lastClickAt: 0,
+    lastClickButton: 'left',
+    lastEvent: 'Hazır · Sanal Masaüstü Çevrimiçi',
+    mouseDown: false,
+    typedBuffer: '',
+    recentEvents: [],
+  });
+  const [agentStatus, setAgentStatus] = useState({
+    connected: false,
+    hostname: null,
+    platform: null,
+    agent_version: null,
+    connected_at: null,
+    monitors: [],
+  });
   const [toast, setToast] = useState(null);
 
   const wsRef = useRef(null);
@@ -24,13 +47,14 @@ export function useNyxvionSocket() {
   const showToast = useCallback((message, tone = 'neutral') => {
     setToast({ message, tone, id: Date.now() });
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
   }, []);
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(JWT_STORAGE_KEY);
     setToken('');
     setDeviceInfo(null);
+    setLatencyMs(null);
     setStatus('unpaired');
     if (wsRef.current) {
       wsRef.current.close();
@@ -47,7 +71,7 @@ export function useNyxvionSocket() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setAuthError(data.detail || 'Eşleştirme başarısız.');
         setStatus('unpaired');
@@ -64,23 +88,73 @@ export function useNyxvionSocket() {
     }
   }, []);
 
-  // Initial URL ?pair= token check or stored JWT verification
+  const quickBrowserConnect = useCallback(
+    async (deviceName = 'Tarayıcı Kontrolü') => {
+      setAuthError('');
+      setStatus('connecting');
+      try {
+        const infoRes = await fetch('/api/auth/pairing-info');
+        if (!infoRes.ok) {
+          setAuthError('Sunucu eşleştirme bilgisi alınamadı.');
+          setStatus('unpaired');
+          return false;
+        }
+        const info = await infoRes.json();
+        if (!info?.pair_token) {
+          setAuthError('Aktif eşleştirme anahtarı bulunamadı.');
+          setStatus('unpaired');
+          return false;
+        }
+        return await pairWithPayload({
+          pair_token: info.pair_token,
+          device_name: deviceName,
+        });
+      } catch {
+        setAuthError('Sunucuya bağlanılamadı.');
+        setStatus('unpaired');
+        return false;
+      }
+    },
+    [pairWithPayload]
+  );
+
   useEffect(() => {
     let cancelled = false;
     async function bootstrap() {
       const params = new URLSearchParams(window.location.search);
       const pairToken = params.get('pair');
+      const autoStart = params.get('autostart') === '1';
+
       if (pairToken) {
         window.history.replaceState({}, '', '/');
         await pairWithPayload({
           pair_token: pairToken,
           device_name: navigator.userAgent.includes('Android')
-            ? 'Android Phone'
+            ? 'Android Telefon'
             : navigator.userAgent.includes('iPhone')
               ? 'iPhone'
-              : 'Mobile Browser',
+              : 'Web Konsol',
         });
         return;
+      }
+
+      if (autoStart) {
+        window.history.replaceState({}, '', '/');
+        try {
+          const infoRes = await fetch('/api/auth/pairing-info');
+          if (infoRes.ok) {
+            const info = await infoRes.json();
+            if (info?.pair_token) {
+              await pairWithPayload({
+                pair_token: info.pair_token,
+                device_name: 'Web Konsol',
+              });
+              return;
+            }
+          }
+        } catch {
+          // Fall through to standard pairing
+        }
       }
 
       const existing = localStorage.getItem(JWT_STORAGE_KEY);
@@ -106,7 +180,10 @@ export function useNyxvionSocket() {
           setDeviceInfo({ id: info.device_id, name: info.device_name });
         }
       } catch {
-        // Keep token and let WS reconnect handle transient network drops
+        // Avoid getting stuck in 'checking' state when network drops
+        if (!cancelled) {
+          setStatus('reconnecting');
+        }
       }
     }
     bootstrap();
@@ -115,7 +192,6 @@ export function useNyxvionSocket() {
     };
   }, [pairWithPayload]);
 
-  // WebSocket lifecycle
   useEffect(() => {
     if (!token) return undefined;
 
@@ -132,6 +208,10 @@ export function useNyxvionSocket() {
         if (stopped) return;
         setStatus('connected');
         setAuthError('');
+        // Immediate ping for instant latency readout
+        pingSentAtRef.current = performance.now();
+        ws.send(JSON.stringify({ type: 'ping' }));
+
         pingIntervalRef.current = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
             pingSentAtRef.current = performance.now();
@@ -150,6 +230,11 @@ export function useNyxvionSocket() {
               if (msg.payload.now_playing) setNowPlaying(msg.payload.now_playing);
               if (msg.payload.telemetry) setTelemetry(msg.payload.telemetry);
               if (msg.payload.deck) setDeckStore(msg.payload.deck);
+              if (msg.payload.desktop) setDesktopState(msg.payload.desktop);
+              if (msg.payload.agent) setAgentStatus(msg.payload.agent);
+              break;
+            case 'agent.status':
+              if (msg.payload) setAgentStatus(msg.payload);
               break;
             case 'pong':
               if (pingSentAtRef.current > 0) {
@@ -158,6 +243,9 @@ export function useNyxvionSocket() {
               break;
             case 'system.telemetry':
               setTelemetry(msg.payload);
+              break;
+            case 'desktop.state':
+              setDesktopState(msg.payload);
               break;
             case 'media.state':
               setAudio((prev) => ({ ...prev, ...msg.payload }));
@@ -244,6 +332,38 @@ export function useNyxvionSocket() {
     [token, clearSession]
   );
 
+  const pingNow = useCallback(() => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      pingSentAtRef.current = performance.now();
+      ws.send(JSON.stringify({ type: 'ping' }));
+      return true;
+    }
+    return false;
+  }, []);
+
+  const downloadProtectedFile = useCallback(
+    async (url, filename) => {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        if (res.status === 401) clearSession();
+        throw new Error(`İndirme başarısız (HTTP ${res.status})`);
+      }
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    },
+    [token, clearSession]
+  );
+
   return {
     token,
     status,
@@ -254,11 +374,16 @@ export function useNyxvionSocket() {
     nowPlaying,
     telemetry,
     deckStore,
+    desktopState,
+    agentStatus,
     toast,
     showToast,
     pairWithPayload,
+    quickBrowserConnect,
     clearSession,
     sendCommand,
+    pingNow,
     apiFetch,
+    downloadProtectedFile,
   };
 }

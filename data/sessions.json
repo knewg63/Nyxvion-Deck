@@ -1,0 +1,77 @@
+{
+  "jwtSecret": "rng4Gs4tViE2MN9_yHRAhGKWP0FDoA7I9CfBcoJbg8tY6XotfVlVmWPek3J74Fxn",
+  "devices": [
+    {
+      "device_id": "b36796d1ae4a3772",
+      "device_name": "Web Konsol",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796866741.473,
+      "last_seen": 1796866741.527,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "d70c8014953b447a",
+      "device_name": "Web Konsol",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796866799.689,
+      "last_seen": 1796866799.689,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "4c36682fbe21a671",
+      "device_name": "Web Konsol",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796866875.516,
+      "last_seen": 1796866875.516,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "df016fd21a1e83fd",
+      "device_name": "Tarayıcı Kontrolü",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796868626.16,
+      "last_seen": 1796868626.16,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "3a7b66de108d509e",
+      "device_name": "Tarayıcı Kontrolü",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796869681.423,
+      "last_seen": 1796869681.423,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "64ff4dcdf7d32522",
+      "device_name": "Masaüstü Kurulum",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796871277.391,
+      "last_seen": 1796871277.391,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "ff485f3489f38f4f",
+      "device_name": "Masaüstü Kurulum",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796871370.706,
+      "last_seen": 1796871370.706,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "ad9c6d2a81bea008",
+      "device_name": "Masaüstü Kurulum",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796872836.856,
+      "last_seen": 1796872836.856,
+      "target_agent_id": null
+    },
+    {
+      "device_id": "e1d4123feba43e1d",
+      "device_name": "Tarayıcı Kontrolü",
+      "ip_address": "127.0.0.1",
+      "paired_at": 1796874817.995,
+      "last_seen": 1796874817.995,
+      "target_agent_id": null
+    }
+  ]
+}

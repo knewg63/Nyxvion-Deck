@@ -1,11 +1,18 @@
 {
   "name": "Nyxvion Decks",
   "short_name": "Nyxvion",
-  "description": "Low-latency wireless PC controller, Stream Deck & secondary display over LAN.",
+  "description": "Düşük gecikmeli kablosuz PC kontrolcüsü, Makro Konsolu ve ikinci ekran.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "orientation": "any",
-  "icons": []
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
