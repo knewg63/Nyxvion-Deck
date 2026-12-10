@@ -1,0 +1,11 @@
+{
+  "name": "Nyxvion Decks",
+  "short_name": "Nyxvion",
+  "description": "Low-latency wireless PC controller, Stream Deck & secondary display over LAN.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "any",
+  "icons": []
+}
