@@ -350,5 +350,80 @@ test('buildAndroidApkZip produces a valid PKZIP containing native Android projec
 });
 
 
+test('AgentRoomRegistry isolates PCs with private secrets, distinct PINs, single-use rotation, and device scoping', () => {
+  const rooms = new AgentRoomRegistry(600);
+  const pcA = rooms.registerOrReconnect({
+    machineId: 'pc_alpha_0001',
+    machineSecret: 'secret_alpha_1234567890abcdef',
+    hostname: 'ALI-PC',
+    platform: 'Windows 11',
+    monitors: [{ index: 1, width: 1920, height: 1080, left: 0, top: 0 }],
+  });
+  const pcB = rooms.registerOrReconnect({
+    machineId: 'pc_beta_0002',
+    machineSecret: 'secret_beta_abcdef1234567890',
+    hostname: 'VELI-PC',
+    platform: 'Windows 11',
+    monitors: [{ index: 1, width: 2560, height: 1440, left: 0, top: 0 }],
+  });
+  assert.ok(pcA && pcB);
+  assert.notEqual(pcA.pin, pcB.pin);
+  assert.notEqual(pcA.pairToken, pcB.pairToken);
+
+  // Hijack attempt with wrong secret is rejected
+  const hijack = rooms.registerOrReconnect({
+    machineId: 'pc_alpha_0001',
+    machineSecret: 'wrong_secret_0000000000000000',
+    hostname: 'EVIL',
+  });
+  assert.equal(hijack, null);
+
+  // Pairing with PC A's PIN matches ONLY PC A and rotates immediately
+  const oldPinA = pcA.pin;
+  const matched = rooms.consumePairing({ pin: oldPinA });
+  assert.ok(matched);
+  assert.equal(matched.room.agentId, 'pc_alpha_0001');
+  assert.notEqual(matched.nextPairing.pin, oldPinA);
+
+  // Re-using consumed PIN fails
+  assert.equal(rooms.consumePairing({ pin: oldPinA }), null);
+
+  // SecurityManager isolates device lists per PC room
+  const sec = new SecurityManager(300, 3600, null, 10);
+  const devA = sec.issueDeviceSession({ deviceName: 'Ali Tel', targetAgentId: 'pc_alpha_0001' }).device;
+  const devB = sec.issueDeviceSession({ deviceName: 'Veli Tel', targetAgentId: 'pc_beta_0002' }).device;
+  const devDemo = sec.issueDeviceSession({ deviceName: 'Demo', targetAgentId: null }).device;
+
+  assert.deepEqual(
+    sec.listDevices('pc_alpha_0001', devA.device_id).map((d) => d.device_id),
+    [devA.device_id]
+  );
+  assert.deepEqual(
+    sec.listDevices('pc_beta_0002', devB.device_id).map((d) => d.device_id),
+    [devB.device_id]
+  );
+  assert.deepEqual(
+    sec.listDevices(null, devDemo.device_id).map((d) => d.device_id),
+    [devDemo.device_id]
+  );
+});
+
+test('buildAndroidApkZip produces a valid PKZIP containing native Android project and launcher icon', () => {
+  const zip = buildAndroidApkZip({
+    mobileDir: './mobile-apk',
+    httpBaseUrl: 'https://deck.nyxvion.com',
+  });
+  assert.equal(zip.readUInt32LE(0), 0x04034b50);
+  assert.ok(zip.includes(Buffer.from('NyxvionDecks-Android-APK/app/src/main/AndroidManifest.xml')));
+  assert.ok(
+    zip.includes(Buffer.from('NyxvionDecks-Android-APK/app/src/main/java/com/nyxvion/decks/MainActivity.java'))
+  );
+  assert.ok(
+    zip.includes(Buffer.from('NyxvionDecks-Android-APK/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'))
+  );
+  assert.ok(zip.includes(Buffer.from('NyxvionDecks-Android-APK/KURULUM.txt')));
+});
+
+
 
 

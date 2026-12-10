@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "com.nyxvion.decks"
     compileSdk = 34
+    buildToolsVersion = "34.0.0"
 
     defaultConfig {
         applicationId = "com.nyxvion.decks"
@@ -27,5 +28,4 @@ android {
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
 }
