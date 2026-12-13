@@ -41,6 +41,18 @@ const MOBILE_APK_DIR = path.resolve(__dirname, 'mobile-apk');
 const DECK_DATA_PATH = path.resolve(__dirname, 'data', 'deck_profiles.json');
 const SESSION_DATA_PATH = path.resolve(__dirname, 'data', 'sessions.json');
 const LEGACY_AGENT_ID = 'legacy_default';
+const DEFAULT_DESKTOP_EXE_URL =
+  'https://github.com/knewg63/Nyxvion-Deck/releases/download/pc/NyxvionDecks.exe';
+const DEFAULT_ANDROID_APK_URL =
+  'https://github.com/knewg63/Nyxvion-Deck/releases/download/android/NyxvionDecks.apk';
+
+function resolveExeDownloadUrl(): string {
+  return validateExeDownloadUrl(process.env.NYXVION_DESKTOP_EXE_URL) || DEFAULT_DESKTOP_EXE_URL;
+}
+
+function resolveApkDownloadUrl(): string {
+  return validateExeDownloadUrl(process.env.NYXVION_ANDROID_APK_URL) || DEFAULT_ANDROID_APK_URL;
+}
 
 interface AuthedRequest extends Request {
   device?: TrustedDevice;
@@ -268,8 +280,8 @@ async function startServer(): Promise<void> {
       connected_clients: clients.size,
       agent_connected: connectedRooms > 0,
       connected_rooms: connectedRooms,
-      exe_download_url: validateExeDownloadUrl(process.env.NYXVION_DESKTOP_EXE_URL),
-      apk_download_url: validateExeDownloadUrl(process.env.NYXVION_ANDROID_APK_URL),
+      exe_download_url: resolveExeDownloadUrl(),
+      apk_download_url: resolveApkDownloadUrl(),
     });
   });
 
@@ -654,8 +666,8 @@ async function startServer(): Promise<void> {
       agent_key: key,
       ws_url: target.wsUrl,
       http_base_url: target.httpBaseUrl,
-      exe_download_url: validateExeDownloadUrl(process.env.NYXVION_DESKTOP_EXE_URL),
-      apk_download_url: validateExeDownloadUrl(process.env.NYXVION_ANDROID_APK_URL),
+      exe_download_url: resolveExeDownloadUrl(),
+      apk_download_url: resolveApkDownloadUrl(),
       run_command: `python nyxvion_agent.py --url "${target.wsUrl}" --key "${key}"`,
     });
   });
@@ -681,8 +693,8 @@ async function startServer(): Promise<void> {
       agent_key: newKey,
       ws_url: target.wsUrl,
       http_base_url: target.httpBaseUrl,
-      exe_download_url: validateExeDownloadUrl(process.env.NYXVION_DESKTOP_EXE_URL),
-      apk_download_url: validateExeDownloadUrl(process.env.NYXVION_ANDROID_APK_URL),
+      exe_download_url: resolveExeDownloadUrl(),
+      apk_download_url: resolveApkDownloadUrl(),
       run_command: `python nyxvion_agent.py --url "${target.wsUrl}" --key "${newKey}"`,
     });
   });

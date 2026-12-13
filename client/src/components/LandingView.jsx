@@ -385,7 +385,10 @@ export function LandingView({
     'Tarayıcı test önizlemesi hazır — bir komut seçin veya tam konsolu açın.',
   ]);
   const [lastPreviewId, setLastPreviewId] = useState(null);
-  const [downloadUrls, setDownloadUrls] = useState({ exe: null, apk: null });
+  const [downloadUrls, setDownloadUrls] = useState({
+    exe: 'https://github.com/knewg63/Nyxvion-Deck/releases/download/pc/NyxvionDecks.exe',
+    apk: 'https://github.com/knewg63/Nyxvion-Deck/releases/download/android/NyxvionDecks.apk',
+  });
 
   useEffect(() => {
     let active = true;
@@ -393,10 +396,10 @@ export function LandingView({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
-        setDownloadUrls({
-          exe: data.exe_download_url || null,
-          apk: data.apk_download_url || null,
-        });
+        setDownloadUrls((prev) => ({
+          exe: data.exe_download_url || prev.exe,
+          apk: data.apk_download_url || prev.apk,
+        }));
       })
       .catch(() => {});
     return () => {
