@@ -359,7 +359,7 @@ export function TouchpadView({ sendCommand }) {
           </div>
         )}
 
-        <div className="inset overflow-hidden flex-1 flex flex-col">
+        <div className="overflow-hidden rounded-[12px] border border-white/[0.09] bg-[#09090b] flex-1 flex flex-col">
           <div
             ref={padRef}
             onPointerDown={handlePointerDown}
@@ -367,30 +367,27 @@ export function TouchpadView({ sendCommand }) {
             onPointerUp={handlePointerUp}
             onWheel={handleWheel}
             onContextMenu={(e) => e.preventDefault()}
-            className={`pad-surface relative flex-1 min-h-[210px] select-none touch-none flex items-center justify-center transition ${
-              isDragging ? 'ring-1 ring-inset ring-white/35' : ''
+            className={`pad-surface relative flex-1 min-h-[220px] select-none touch-none flex items-center justify-center transition ${
+              isDragging ? 'ring-1 ring-inset ring-white/40' : ''
             }`}
           >
-            <span className="absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-white/15 pointer-events-none" />
-            <span className="absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-white/15 pointer-events-none" />
-            <span className="absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-white/15 pointer-events-none" />
-            <span className="absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-white/15 pointer-events-none" />
-
             {touchIndicator && (
               <span
-                className="absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/45 bg-white/10 pointer-events-none"
+                className="absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/55 bg-white/15 pointer-events-none"
                 style={{ left: touchIndicator.x, top: touchIndicator.y }}
               />
             )}
 
-            <span className="eyebrow pointer-events-none select-none">
-              {isDragging ? 'SÜRÜKLENİYOR' : 'HASSAS YÜZEY'}
-            </span>
+            {isDragging && (
+              <span className="eyebrow pointer-events-none select-none text-[#ececee]">
+                Sürükleniyor
+              </span>
+            )}
           </div>
 
           <div className="divider" />
 
-          <div className="grid grid-cols-5 divide-x divide-white/[0.07] bg-[#131316]">
+          <div className="grid grid-cols-5 divide-x divide-white/[0.08] bg-[#101014]">
             <button
               type="button"
               onClick={() => {

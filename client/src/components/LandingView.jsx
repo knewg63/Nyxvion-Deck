@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   Camera,
   Clipboard,
-  Command,
   Copy,
   Download,
-  ExternalLink,
   Globe,
   Grid,
   Laptop,
   Lock,
+  Menu,
   Mic,
   Monitor,
   MousePointerClick,
@@ -20,53 +20,92 @@ import {
   Smartphone,
   Terminal,
   Video,
-  Volume2,
+  X,
 } from 'lucide-react';
 
 const HERO_MACRO_TILES = [
-  { id: 'browser', label: 'Tarayıcı', cmd: 'deck.execute → URL [deck.nyxvion.com]', Icon: Globe },
-  { id: 'copy', label: 'Kopyala', cmd: 'keyboard.hotkey → CTRL+C', Icon: Copy },
-  { id: 'paste', label: 'Yapıştır', cmd: 'keyboard.hotkey → CTRL+V', Icon: Clipboard },
-  { id: 'shot', label: 'Ekran G.', cmd: 'keyboard.hotkey → WIN+SHIFT+S', Icon: Camera },
-  { id: 'obs', label: 'OBS Sahne', cmd: 'obs.scene → Ana Kamera', Icon: Video },
-  { id: 'mic', label: 'Mikrofon', cmd: 'media.mute → Mikrofon durumu değişti', Icon: Mic },
-  { id: 'play', label: 'Oynat', cmd: 'media.action → Oynat / Duraklat', Icon: Play },
-  { id: 'lock', label: 'Kilit', cmd: 'power.lock → Onay korumalı kilit', Icon: Lock },
+  { id: 'browser', label: 'Tarayıcı', keycap: 'F1', cmd: 'deck.url · deck.nyxvion.com', Icon: Globe },
+  { id: 'copy', label: 'Kopyala', keycap: '⌘C', cmd: 'keyboard.hotkey · CTRL+C', Icon: Copy },
+  { id: 'paste', label: 'Yapıştır', keycap: '⌘V', cmd: 'keyboard.hotkey · CTRL+V', Icon: Clipboard },
+  { id: 'shot', label: 'Ekran G.', keycap: 'F12', cmd: 'keyboard.hotkey · WIN+SHIFT+S', Icon: Camera },
+  { id: 'obs', label: 'OBS Sahne', keycap: 'F2', cmd: 'obs.scene · Ana Kamera', Icon: Video },
+  { id: 'mic', label: 'Mikrofon', keycap: 'M', cmd: 'media.mute · Mikrofon değiştirildi', Icon: Mic },
+  { id: 'play', label: 'Oynat', keycap: 'F8', cmd: 'media.action · Oynat / Duraklat', Icon: Play },
+  { id: 'lock', label: 'Kilit', keycap: '⌘L', cmd: 'power.lock · Basılı tutma korumalı', Icon: Lock },
 ];
 
-const PREVIEW_ACTIONS = [
-  { id: 'click', label: 'Sol Tık', summary: 'mouse.click → (640, 360) Sol Tık', Icon: MousePointerClick },
-  { id: 'copy', label: 'Kopyala', summary: 'keyboard.hotkey → CTRL+C', Icon: Command },
-  { id: 'vol', label: 'Ses %50', summary: 'media.volume → Ana ses %50', Icon: Volume2 },
-  { id: 'play', label: 'Oynat', summary: 'media.action → Oynatma durumu değişti', Icon: Play },
+const MODULES = [
+  {
+    id: 'touchpad',
+    title: 'Dokunmatik Yüzey ve Klavye',
+    description:
+      'Tek parmakla ivmeli imleç, çift parmakla sağ tık ve kaydırma, tam F1–F12 kısayolları ve anlık metin gönderimi.',
+    meta: 'İvmeli imleç · Sürükle-bırak',
+    Icon: MousePointerClick,
+  },
+  {
+    id: 'deck',
+    title: 'Özelleştirilebilir Makro Deck',
+    description:
+      'Çoklu profil desteği, 3×4 / 4×4 / 4×5 ızgara seçimi ve sürükle-bırak tuş düzeniyle uygulama, OBS ve kısayol otomasyonu.',
+    meta: 'Çoklu profil · Sürükle-bırak',
+    Icon: Grid,
+  },
+  {
+    id: 'monitor',
+    title: 'Canlı İkinci Ekran Yayını',
+    description:
+      'İkili JPEG akışıyla bağlantıyı kesmeden monitör ve kalite profili değiştir, ekrana doğrudan dokunarak kontrol et.',
+    meta: 'Çoklu monitör · Tam ekran',
+    Icon: Monitor,
+  },
+  {
+    id: 'system',
+    title: 'Medya, Güç ve Canlı Telemetri',
+    description:
+      'Ana ses kaydırıcısı, medya tuşları, yanlış basmaya karşı basılı tutmalı güç komutları ve anlık CPU/RAM izleme.',
+    meta: 'İzole QR + PIN · Oturum yönetimi',
+    Icon: Sliders,
+  },
 ];
 
-function HeroConsoleShowcase({ onOpenFullTest }) {
+function InteractiveConsoleStage({ onOpenFullTest }) {
   const [mode, setMode] = useState('macro'); // macro | pad | system
-  const [activeTile, setActiveTile] = useState('copy');
-  const [statusLine, setStatusLine] = useState('keyboard.hotkey → CTRL+C');
+  const [activeTile, setActiveTile] = useState('obs');
+  const [statusLine, setStatusLine] = useState('obs.scene · Ana Kamera');
   const [padPos, setPadPos] = useState({ x: 58, y: 46 });
   const [demoVolume, setDemoVolume] = useState(68);
+  const [selectedScreen, setSelectedScreen] = useState(1);
 
   const handlePadMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
     setPadPos({ x, y });
-    setStatusLine(`mouse.move → X ${Math.round(x * 12.8)} / Y ${Math.round(y * 7.2)}`);
+    setStatusLine(`mouse.move · X ${Math.round(x * 19.2)} · Y ${Math.round(y * 10.8)}`);
   };
 
   return (
-    <div className="h-full rounded-[22px] border border-white/[0.1] bg-gradient-to-b from-[#151519] to-[#0e0e11] shadow-[0_32px_80px_-24px_rgba(0,0,0,0.9)] p-4 sm:p-5 flex flex-col justify-between gap-4">
-      {/* Mockup Top Chrome */}
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-[#4ade80] shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold text-[#ececee] truncate">Nyxvion Konsol</span>
-          <span className="hidden sm:inline num text-[11px] text-[#6c6c78]">· 12 ms</span>
+    <div className="nyx-stage-frame mx-auto mt-12 max-w-[1000px] overflow-hidden rounded-2xl sm:mt-14">
+      {/* Monochrome Stage Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#101014] px-4 py-2.5 sm:px-5">
+        <div className="flex items-center gap-2.5 text-[12.5px] text-[#a1a1aa]">
+          <img
+            src="/nyxvion-mark.jpeg"
+            alt=""
+            aria-hidden="true"
+            className="h-4 w-4 rounded-sm object-cover mix-blend-lighten"
+          />
+          <span className="num text-[#ececee]">deck.nyxvion.com</span>
+          <span aria-hidden="true" className="text-[#52525b]">
+            /
+          </span>
+          <span className="text-[#8b8b96]">
+            {mode === 'macro' ? 'makro' : mode === 'pad' ? 'dokunmatik' : 'ekran & sistem'}
+          </span>
         </div>
 
-        <div className="seg" role="tablist" aria-label="Önizleme modları">
+        <div className="seg" role="tablist" aria-label="Konsol önizleme modları">
           <button
             type="button"
             role="tab"
@@ -83,7 +122,7 @@ function HeroConsoleShowcase({ onOpenFullTest }) {
             data-active={mode === 'pad'}
             onClick={() => setMode('pad')}
           >
-            Yüzey
+            Dokunmatik
           </button>
           <button
             type="button"
@@ -92,15 +131,15 @@ function HeroConsoleShowcase({ onOpenFullTest }) {
             data-active={mode === 'system'}
             onClick={() => setMode('system')}
           >
-            Sistem
+            Ekran & Sistem
           </button>
         </div>
       </div>
 
-      {/* Interactive Center Stage */}
-      <div className="flex-1 flex flex-col justify-center">
+      {/* Stage Body */}
+      <div className="p-5 sm:p-6 bg-[#0a0a0d]">
         {mode === 'macro' && (
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {HERO_MACRO_TILES.map((tile) => {
               const Icon = tile.Icon;
               const isSelected = activeTile === tile.id;
@@ -108,20 +147,26 @@ function HeroConsoleShowcase({ onOpenFullTest }) {
                 <button
                   key={tile.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setActiveTile(tile.id);
                     setStatusLine(tile.cmd);
                   }}
-                  className={`aspect-square rounded-[14px] border flex flex-col items-center justify-center gap-2 transition cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#ececee] text-[#09090b] border-[#ececee] shadow-[0_8px_24px_rgba(255,255,255,0.12)]'
-                      : 'bg-gradient-to-b from-[#1c1c21] to-[#141418] text-[#a1a1aa] border-white/[0.08] hover:text-[#ececee] hover:border-white/[0.16]'
+                  className={`key flex min-h-[82px] flex-col justify-between p-3 text-left ${
+                    isSelected ? 'key-on' : 'text-[#ececee]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                  <span className="text-[10.5px] sm:text-[11px] font-medium leading-none">
-                    {tile.label}
-                  </span>
+                  <div className="flex items-center justify-between">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span
+                      className={`num text-[10.5px] ${
+                        isSelected ? 'text-[#09090b]/65' : 'text-[#787885]'
+                      }`}
+                    >
+                      {tile.keycap}
+                    </span>
+                  </div>
+                  <span className="text-[12.5px] font-semibold leading-none">{tile.label}</span>
                 </button>
               );
             })}
@@ -129,247 +174,195 @@ function HeroConsoleShowcase({ onOpenFullTest }) {
         )}
 
         {mode === 'pad' && (
-          <div className="space-y-2.5">
-            <div
-              onPointerMove={handlePadMove}
-              onClick={() => setStatusLine('mouse.click → Sol Tık çalıştırıldı')}
-              className="relative h-44 sm:h-48 inset pad-grid overflow-hidden cursor-crosshair select-none"
-            >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div className="md:col-span-8">
               <div
-                className="pointer-events-none absolute top-0 bottom-0 w-px bg-white/[0.07]"
-                style={{ left: `${padPos.x}%` }}
-              />
-              <div
-                className="pointer-events-none absolute left-0 right-0 h-px bg-white/[0.07]"
-                style={{ top: `${padPos.y}%` }}
-              />
-              <div
-                className="pointer-events-none absolute -translate-x-1.5 -translate-y-1.5 w-3 h-3 rounded-full bg-[#ececee] border-2 border-[#09090b] shadow-[0_0_12px_rgba(255,255,255,0.4)]"
-                style={{ left: `${padPos.x}%`, top: `${padPos.y}%` }}
-              />
-              <span className="pointer-events-none absolute bottom-2.5 right-3 num text-[10.5px] text-[#6c6c78]">
-                X {Math.round(padPos.x * 12.8)} · Y {Math.round(padPos.y * 7.2)}
-              </span>
+                onPointerMove={handlePadMove}
+                onClick={() => setStatusLine('mouse.click · Sol tıklama çalıştırıldı')}
+                className="pad-surface relative h-52 cursor-crosshair overflow-hidden rounded-xl border border-white/[0.09] select-none"
+              >
+                <div
+                  className="pointer-events-none absolute inset-y-0 w-px bg-white/[0.06]"
+                  style={{ left: `${padPos.x}%` }}
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 h-px bg-white/[0.06]"
+                  style={{ top: `${padPos.y}%` }}
+                />
+                <div
+                  className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-white/25"
+                  style={{ left: `${padPos.x}%`, top: `${padPos.y}%` }}
+                />
+                <span className="pointer-events-none absolute right-3 bottom-2.5 num text-[11px] text-[#787885]">
+                  X {Math.round(padPos.x * 19.2)} · Y {Math.round(padPos.y * 10.8)}
+                </span>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setStatusLine('mouse.click → Sol Tık')}
-                className="key h-9 text-xs font-medium"
-              >
-                Sol Tık
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusLine('mouse.click → Sağ Tık')}
-                className="key h-9 text-xs font-medium"
-              >
-                Sağ Tık
-              </button>
+
+            <div className="flex flex-col justify-between gap-2.5 md:col-span-4">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStatusLine('mouse.click · Sol Tık')}
+                  className="key h-11 text-xs font-medium text-[#ececee]"
+                >
+                  Sol Tık
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusLine('mouse.click · Sağ Tık')}
+                  className="key h-11 text-xs font-medium text-[#ececee]"
+                >
+                  Sağ Tık
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {['CTRL+C', 'CTRL+V', 'ALT+TAB', 'WIN+D'].map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => setStatusLine(`keyboard.hotkey · ${sc}`)}
+                    className="key num h-10 text-[11px] font-medium"
+                  >
+                    {sc}
+                  </button>
+                ))}
+              </div>
+              <div className="rounded-lg border border-white/[0.07] bg-[#0e0e11] px-3 py-2 text-[11.5px] text-[#8b8b96]">
+                1 parmak imleç · 2 parmak sağ tık ve kaydırma
+              </div>
             </div>
           </div>
         )}
 
         {mode === 'system' && (
-          <div className="space-y-3">
-            <div className="inset p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#a1a1aa]">Ana Ses Düzeyi</span>
-                <span className="num font-semibold text-[#ececee]">%{demoVolume}</span>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            {/* Volume & Audio Control */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#0e0e11] p-4 md:col-span-6">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#a1a1aa]">Ana Ses Düzeyi</span>
+                  <span className="num font-semibold text-[#ececee]">%{demoVolume}</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={demoVolume}
+                  aria-label="Önizleme ses düzeyi"
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setDemoVolume(v);
+                    setStatusLine(`media.volume · Ana ses %${v}`);
+                  }}
+                  className="slider"
+                  style={{ '--pct': `${demoVolume}%` }}
+                />
               </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={demoVolume}
-                aria-label="Önizleme ses düzeyi"
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setDemoVolume(v);
-                  setStatusLine(`media.volume → Ana ses %${v}`);
-                }}
-                className="slider"
-                style={{ '--p': `${demoVolume}%` }}
-              />
+
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.07]">
+                {[
+                  { label: 'Sessiz', cmd: 'media.mute · Sessiz değiştirildi' },
+                  { label: 'Oynat', cmd: 'media.action · Oynat / Duraklat' },
+                  { label: 'Sonraki', cmd: 'media.action · Sonraki parça' },
+                ].map((act) => (
+                  <button
+                    key={act.label}
+                    type="button"
+                    onClick={() => setStatusLine(act.cmd)}
+                    className="key h-9 text-xs font-medium text-[#ececee]"
+                  >
+                    {act.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="inset p-3 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#a1a1aa]">İşlemci (CPU)</span>
-                  <span className="num text-[#ececee]">34%</span>
+            {/* Dual Display Switcher Preview */}
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0e0e11] p-4 md:col-span-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[#a1a1aa]">İkinci Ekran Yayını</span>
+                <div className="seg">
+                  <button
+                    type="button"
+                    data-active={selectedScreen === 1}
+                    onClick={() => {
+                      setSelectedScreen(1);
+                      setStatusLine('screen.config · Monitör 1 seçildi');
+                    }}
+                  >
+                    Ekran 1
+                  </button>
+                  <button
+                    type="button"
+                    data-active={selectedScreen === 2}
+                    onClick={() => {
+                      setSelectedScreen(2);
+                      setStatusLine('screen.config · Monitör 2 seçildi');
+                    }}
+                  >
+                    Ekran 2
+                  </button>
                 </div>
-                <svg viewBox="0 0 120 28" className="w-full h-7 overflow-visible" aria-hidden="true">
-                  <polyline
-                    fill="none"
-                    stroke="#ececee"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    points="0,20 15,17 30,19 45,12 60,15 75,9 90,14 105,11 120,13"
-                  />
-                </svg>
               </div>
-              <div className="inset p-3 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#a1a1aa]">Bellek (RAM)</span>
-                  <span className="num text-[#ececee]">42%</span>
+
+              <div className="rounded-lg border border-white/[0.07] bg-[#09090b] p-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] text-[11px] text-[#787885]">
+                  <span className="num text-[#a1a1aa]">
+                    {selectedScreen === 1 ? 'Ana Masaüstü · 1920×1080' : 'İkinci Monitör · Stüdyo'}
+                  </span>
+                  <span className="num">Dokunmatik Aktif</span>
                 </div>
-                <svg viewBox="0 0 120 28" className="w-full h-7 overflow-visible" aria-hidden="true">
-                  <polyline
-                    fill="none"
-                    stroke="#a1a1aa"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    points="0,16 15,16 30,15 45,15 60,14 75,14 90,15 105,14 120,14"
-                  />
-                </svg>
+                <div className="mt-2.5 grid grid-cols-12 gap-2 h-16">
+                  {selectedScreen === 1 ? (
+                    <>
+                      <div className="col-span-8 rounded border border-white/[0.07] bg-[#121216] p-2 space-y-1.5">
+                        <div className="h-1.5 w-14 rounded-full bg-white/30" />
+                        <div className="h-1.5 w-24 rounded-full bg-white/15" />
+                        <div className="h-1.5 w-20 rounded-full bg-white/45" />
+                      </div>
+                      <div className="col-span-4 rounded border border-white/[0.07] bg-[#121216] p-2 flex items-end gap-1">
+                        {[42, 72, 56, 86, 62].map((h, i) => (
+                          <div
+                            key={i}
+                            className="flex-1 rounded-sm bg-white/50"
+                            style={{ height: `${h}%` }}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="col-span-6 rounded border border-white/[0.07] bg-[#121216] p-2 flex flex-col justify-between">
+                        <span className="num text-[10px] text-[#787885]">YAYIN AKIŞI</span>
+                        <div className="h-1.5 w-4/5 rounded-full bg-[#ececee]" />
+                      </div>
+                      <div className="col-span-6 rounded border border-white/[0.07] bg-[#121216] p-2 flex flex-col justify-between">
+                        <span className="num text-[10px] text-[#787885]">SES MİKSERİ</span>
+                        <div className="h-1.5 w-3/5 rounded-full bg-white/45" />
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Live Output Strip */}
-      <div className="pt-3 border-t border-white/[0.07] flex items-center justify-between gap-3">
-        <span className="num text-[11px] text-[#a1a1aa] truncate">{statusLine}</span>
+      {/* Stage Footer Output Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0e0e11] px-4 py-3 sm:px-5">
+        <span className="num text-[12px] text-[#a1a1aa] truncate" aria-live="polite">
+          {statusLine}
+        </span>
         <button
           type="button"
           onClick={onOpenFullTest}
-          className="text-[11px] font-medium text-[#ececee] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-[#ececee] hover:text-white hover:underline hover:underline-offset-4 cursor-pointer"
         >
-          Canlıya Geç →
+          <span>Tam Konsolu Başlat</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-      </div>
-    </div>
-  );
-}
-
-function TrackpadMiniDemo() {
-  const [pos, setPos] = useState({ x: 64, y: 44 });
-  const [activeKey, setActiveKey] = useState('CTRL');
-
-  const handleMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setPos({
-      x: Math.max(10, Math.min(90, ((e.clientX - r.left) / r.width) * 100)),
-      y: Math.max(15, Math.min(85, ((e.clientY - r.top) / r.height) * 100)),
-    });
-  };
-
-  return (
-    <div className="h-full min-h-[220px] bg-[#0c0c0f] p-5 flex flex-col justify-between gap-3 select-none">
-      <div
-        onPointerMove={handleMove}
-        className="relative flex-1 min-h-[130px] rounded-[14px] border border-white/[0.08] bg-[#09090b] pad-grid overflow-hidden cursor-crosshair"
-      >
-        <div
-          className="pointer-events-none absolute top-0 bottom-0 w-px bg-white/[0.07]"
-          style={{ left: `${pos.x}%` }}
-        />
-        <div
-          className="pointer-events-none absolute left-0 right-0 h-px bg-white/[0.07]"
-          style={{ top: `${pos.y}%` }}
-        />
-        <div
-          className="pointer-events-none absolute -translate-x-1.5 -translate-y-1.5 w-3 h-3 rounded-full bg-[#ececee] border-2 border-[#09090b]"
-          style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-        />
-        <span className="pointer-events-none absolute top-2.5 left-3 eyebrow">Hassas Yüzey</span>
-        <span className="pointer-events-none absolute bottom-2.5 right-3 num text-[10px] text-[#6c6c78]">
-          dx {(pos.x - 50).toFixed(0)} · dy {(pos.y - 50).toFixed(0)}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-4 gap-1.5">
-        {['CTRL', 'ALT', 'SHIFT', 'WIN'].map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setActiveKey(k)}
-            className={`key h-8 text-[10.5px] font-semibold tracking-wide ${
-              activeKey === k ? 'key-on' : ''
-            }`}
-          >
-            {k}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function DualDisplayMiniDemo() {
-  const [screen, setScreen] = useState(1);
-
-  return (
-    <div className="h-full min-h-[220px] bg-[#0c0c0f] p-5 flex flex-col justify-between gap-3 select-none">
-      <div className="flex items-center justify-between gap-2">
-        <div className="seg">
-          <button
-            type="button"
-            data-active={screen === 1}
-            onClick={() => setScreen(1)}
-          >
-            Ekran 1
-          </button>
-          <button
-            type="button"
-            data-active={screen === 2}
-            onClick={() => setScreen(2)}
-          >
-            Ekran 2
-          </button>
-        </div>
-        <span className="num text-[10.5px] text-[#6c6c78]">60 FPS · JPEG</span>
-      </div>
-
-      {/* Crisp Vector Screen Stage matching actual MonitorView */}
-      <div className="flex-1 min-h-[136px] rounded-[14px] border border-white/[0.08] bg-[#09090b] p-3 flex flex-col justify-between">
-        <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
-            <span className="num text-[10px] text-[#a1a1aa]">
-              {screen === 1 ? 'Ana Masaüstü · 1280×720' : 'İkinci Monitör · Stüdyo'}
-            </span>
-          </div>
-          <span className="num text-[10px] text-[#6c6c78]">Dokunmatik</span>
-        </div>
-
-        {screen === 1 ? (
-          <div className="grid grid-cols-12 gap-2 flex-1 pt-2.5">
-            <div className="col-span-8 rounded-lg border border-white/[0.07] bg-[#121216] p-2.5 space-y-1.5">
-              <div className="h-1.5 w-16 rounded-full bg-white/30" />
-              <div className="h-1.5 w-24 rounded-full bg-white/15" />
-              <div className="h-1.5 w-20 rounded-full bg-white/50" />
-              <div className="h-1.5 w-28 rounded-full bg-white/12" />
-            </div>
-            <div className="col-span-4 rounded-lg border border-white/[0.07] bg-[#121216] p-2 flex items-end justify-between gap-1">
-              {[42, 75, 58, 90, 64].map((h, i) => (
-                <div
-                  key={i}
-                  className="flex-1 rounded-sm bg-white/55"
-                  style={{ height: `${h}%` }}
-                />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 flex-1 pt-2.5">
-            {[68, 45, 82, 54].map((pct, i) => (
-              <div
-                key={i}
-                className="rounded-lg border border-white/[0.07] bg-[#121216] p-2 flex flex-col justify-between"
-              >
-                <span className="num text-[9.5px] text-[#6c6c78]">KANAL 0{i + 1}</span>
-                <div className="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
-                  <div className="h-full rounded-full bg-[#ececee]" style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -381,10 +374,7 @@ export function LandingView({
   onOpenPairing,
   connecting,
 }) {
-  const [previewLog, setPreviewLog] = useState([
-    'Tarayıcı test önizlemesi hazır — bir komut seçin veya tam konsolu açın.',
-  ]);
-  const [lastPreviewId, setLastPreviewId] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [downloadUrls, setDownloadUrls] = useState({
     exe: 'https://github.com/knewg63/Nyxvion-Deck/releases/download/pc/NyxvionDecks.exe',
     apk: 'https://github.com/knewg63/Nyxvion-Deck/releases/download/android/NyxvionDecks.apk',
@@ -407,652 +397,406 @@ export function LandingView({
     };
   }, []);
 
-  const runPreviewAction = (item) => {
-    setLastPreviewId(item.id);
-    const time = new Date().toLocaleTimeString('tr-TR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-    setPreviewLog((prev) => [`${time} · ${item.summary}`, ...prev].slice(0, 4));
-  };
-
   return (
     <div id="top" className="min-h-dvh bg-[#09090b] text-[#ececee] flex flex-col">
-      {/* 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-xl border-b border-white/[0.07]">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand mark + wordmark */}
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2.5 text-[16px] font-semibold tracking-tight text-[#ececee] whitespace-nowrap shrink-0"
-          >
-            <img
-              src="/logo.png"
-              alt=""
-              aria-hidden="true"
-              className="w-6 h-6 object-contain shrink-0"
-            />
-            <span>Nyxvion Decks</span>
-          </a>
+      {/* Shared Graphite v2 Top Bar — Aligned to 1160px Architectural Rails */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#09090b]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-4 border-x border-white/[0.08] px-4 sm:h-16 sm:gap-8 sm:px-6">
+          {/* Zone 1: Brand Wordmark */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <a
+              href="#top"
+              className="inline-flex items-center gap-2.5 text-[15.5px] font-semibold tracking-[-0.02em] text-[#ececee] whitespace-nowrap hover:text-white transition-colors"
+            >
+              <img
+                src="/nyxvion-mark.jpeg"
+                alt="Nyxvion logosu"
+                className="h-7 w-7 shrink-0 rounded-md object-cover mix-blend-lighten"
+              />
+              <span>Nyxvion Decks</span>
+            </a>
+          </div>
 
-          {/* Zone 2: 4 clean single-line text nav links */}
-          <nav
-            aria-label="Site gezinme"
-            className="hidden md:flex items-center gap-7 text-sm text-[#a1a1aa]"
-          >
-            <a
-              href="#ozellikler"
-              className="hover:text-[#ececee] transition-colors whitespace-nowrap shrink-0"
-            >
-              Özellikler
+          {/* Zone 2: Desktop Navigation */}
+          <nav aria-label="Site gezinme" className="hidden md:flex items-center gap-8 text-[13.5px] font-medium text-[#a1a1aa]">
+            <a href="#moduller" className="hover:text-[#ececee] transition-colors whitespace-nowrap">
+              Modüller
             </a>
-            <a
-              href="#canli-test"
-              className="hover:text-[#ececee] transition-colors whitespace-nowrap shrink-0"
-            >
-              Canlı Test
-            </a>
-            <a
-              href="#kurulum"
-              className="hover:text-[#ececee] transition-colors whitespace-nowrap shrink-0"
-            >
-              Kurulum
+            <a href="#indir" className="hover:text-[#ececee] transition-colors whitespace-nowrap">
+              İndir & Kurulum
             </a>
             <button
               type="button"
               onClick={onOpenPairing}
-              className="hover:text-[#ececee] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#ececee] transition-colors whitespace-nowrap cursor-pointer"
             >
               Cihaz Bağla
             </button>
+            <a
+              href="https://nyxvion.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#ececee] transition-colors whitespace-nowrap"
+            >
+              <span>nyxvion.com</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#787885]" aria-hidden="true" />
+            </a>
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="shrink-0">
+          {/* Zone 3: Action + Mobile Menu Button */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onQuickBrowserTest}
               disabled={connecting}
-              className="btn-primary px-4 py-2 text-xs whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center justify-center rounded-lg border border-white/[0.14] bg-[#141418] px-3.5 text-[13px] font-medium text-[#ececee] transition-colors hover:border-white/[0.28] hover:bg-[#1a1a20] whitespace-nowrap cursor-pointer disabled:opacity-40"
             >
-              {connecting ? 'Bağlanıyor...' : 'Tarayıcıda Dene'}
+              {connecting ? 'Bağlanıyor...' : 'Konsolu Aç'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="decks-mobile-nav"
+              aria-label={mobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-[#111113] text-[#a1a1aa] hover:border-white/[0.18] hover:text-[#ececee] md:hidden cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            id="decks-mobile-nav"
+            aria-label="Mobil gezinme"
+            className="border-t border-white/[0.08] bg-[#0c0c0e] px-4 py-3 md:hidden"
+          >
+            <div className="mx-auto flex max-w-[1160px] flex-col gap-1">
+              <a
+                href="#moduller"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-lg px-3 text-[15px] font-medium text-[#a1a1aa] hover:bg-[#161619] hover:text-[#ececee]"
+              >
+                Modüller
+              </a>
+              <a
+                href="#indir"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-lg px-3 text-[15px] font-medium text-[#a1a1aa] hover:bg-[#161619] hover:text-[#ececee]"
+              >
+                İndir & Kurulum
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenPairing();
+                }}
+                className="flex min-h-[44px] items-center rounded-lg px-3 text-left text-[15px] font-medium text-[#a1a1aa] hover:bg-[#161619] hover:text-[#ececee] cursor-pointer"
+              >
+                Cihaz Bağla (QR / PIN)
+              </button>
+              <a
+                href="https://nyxvion.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-[15px] font-medium text-[#a1a1aa] hover:bg-[#161619] hover:text-[#ececee]"
+              >
+                <span>nyxvion.com Ana Portal</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="flex-1">
-        {/* Section 1: Hero — Asymmetric Split + Interactive Live Console Showcase */}
-        <section className="relative overflow-hidden">
-          <div
+        {/* Section 1: Centered Studio-Lit Hero + Rising Interactive Console Stage */}
+        <section className="relative overflow-hidden border-b border-white/[0.08]">
+          <div aria-hidden="true" className="nyx-studio-beam pointer-events-none absolute inset-0" />
+
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.045),transparent_70%)]"
-          />
+            viewBox="0 0 1440 740"
+            preserveAspectRatio="xMidYMin slice"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.34]"
+          >
+            <defs>
+              <radialGradient id="decks-grid-fade" cx="50%" cy="14%" r="62%">
+                <stop offset="0%" stopColor="white" stopOpacity="1" />
+                <stop offset="60%" stopColor="white" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="white" stopOpacity="0" />
+              </radialGradient>
+              <mask id="decks-grid-mask">
+                <rect width="1440" height="740" fill="url(#decks-grid-fade)" />
+              </mask>
+            </defs>
+            <g mask="url(#decks-grid-mask)" stroke="rgba(255,255,255,0.11)" strokeWidth="1" fill="none">
+              <line x1="720" y1="-140" x2="140" y2="740" />
+              <line x1="720" y1="-140" x2="430" y2="740" />
+              <line x1="720" y1="-140" x2="720" y2="740" />
+              <line x1="720" y1="-140" x2="1010" y2="740" />
+              <line x1="720" y1="-140" x2="1300" y2="740" />
+              <ellipse cx="720" cy="30" rx="360" ry="110" strokeOpacity="0.38" />
+              <ellipse cx="720" cy="30" rx="620" ry="195" strokeOpacity="0.2" />
+            </g>
+          </svg>
 
-          <div className="relative max-w-6xl mx-auto px-5 md:px-8 pt-12 pb-12 md:pt-16 md:pb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-                <div className="text-xs text-[#a1a1aa] flex items-center gap-2">
-                  <span>Nyxvion Kontrol Platformu</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="num text-[#ececee]">deck.nyxvion.com</span>
-                </div>
-
-                <h1
-                  className="font-semibold tracking-tight text-[#ececee] leading-[1.08]"
-                  style={{
-                    fontSize: 'clamp(2.25rem, 3.8vw, 3.5rem)',
-                    textWrap: 'balance',
-                  }}
-                >
-                  Telefonunu ve tarayıcını masaüstü kontrol konsoluna dönüştür.
-                </h1>
-
-                <p className="text-[15px] sm:text-base text-[#a1a1aa] leading-relaxed max-w-xl">
-                  Hassas dokunmatik yüzey, sürükle-bırak makro deck, düşük gecikmeli ikinci ekran
-                  yayını ve canlı sistem telemetrisi tek bir kurulumsuz web arayüzünde. İster QR ile
-                  telefonunu eşleştir, ister doğrudan tarayıcıdan kontrol edip test et.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-5 pt-1">
-                  <button
-                    type="button"
-                    onClick={onQuickBrowserTest}
-                    disabled={connecting}
-                    className="btn-primary px-5 py-3 text-sm inline-flex items-center gap-2 whitespace-nowrap"
-                  >
-                    <span>{connecting ? 'Konsol Açılıyor...' : 'Tarayıcıdan Hemen Test Et'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenPairing}
-                    className="text-sm font-medium text-[#a1a1aa] hover:text-[#ececee] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                  >
-                    <QrCode className="w-4 h-4" />
-                    <span>QR / PIN ile Cihaz Eşleştir</span>
-                  </button>
-                </div>
+          <div className="relative z-10 mx-auto max-w-[1160px] border-x border-white/[0.08] px-4 pt-14 pb-14 sm:px-8 sm:pt-20 sm:pb-20">
+            <div className="mx-auto flex max-w-[780px] flex-col items-center text-center">
+              <div className="relative flex items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-24 w-24 rounded-full bg-white/[0.09] blur-2xl"
+                />
+                <img
+                  src="/nyxvion-mark.jpeg"
+                  alt="Nyxvion Decks logosu"
+                  className="relative h-12 w-12 rounded-xl object-cover mix-blend-lighten sm:h-14 sm:w-14"
+                />
               </div>
 
-              <div className="lg:col-span-6">
-                <HeroConsoleShowcase onOpenFullTest={onQuickBrowserTest} />
-              </div>
-            </div>
-
-            {/* Full-width 4-column architecture strip directly below hero split */}
-            <div className="mt-12 pt-8 border-t border-white/[0.07] grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div>
-                <div className="num text-xl font-semibold text-[#ececee]">WebSocket</div>
-                <div className="text-xs text-[#a1a1aa] mt-1">
-                  Çift yönlü anlık komut ve canlı telemetri aktarımı
-                </div>
-              </div>
-              <div>
-                <div className="num text-xl font-semibold text-[#ececee]">60 FPS</div>
-                <div className="text-xs text-[#a1a1aa] mt-1">
-                  İvmeli dokunmatik yüzey ve gerçek zamanlı ekran akışı
-                </div>
-              </div>
-              <div>
-                <div className="num text-xl font-semibold text-[#ececee]">HS256 + PIN</div>
-                <div className="text-xs text-[#a1a1aa] mt-1">
-                  Tek kullanımlık QR eşleştirme ve cihaz oturum yönetimi
-                </div>
-              </div>
-              <div>
-                <div className="num text-xl font-semibold text-[#ececee]">Kurulumsuz PWA</div>
-                <div className="text-xs text-[#a1a1aa] mt-1">
-                  Masaüstü ve mobil tarayıcıdan anında tam ekran kullanım
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Core Capabilities — Asymmetric Bento Grid with Live Interactive Previews */}
-        <section
-          id="ozellikler"
-          className="max-w-6xl mx-auto px-5 md:px-8 py-14 md:py-20 border-t border-white/[0.07]"
-        >
-          <div className="max-w-2xl mb-10 space-y-2.5">
-            <div className="text-xs text-[#a1a1aa]">Temel Yetenekler</div>
-            <h2
-              className="text-2xl md:text-3xl font-semibold tracking-tight text-[#ececee]"
-              style={{ textWrap: 'balance' }}
-            >
-              Tek arayüzde dört eksiksiz kontrol modülü
-            </h2>
-            <p className="text-sm text-[#a1a1aa] leading-relaxed">
-              Her modül masaüstü geniş ekranlarda çift sütun, telefonlarda tek el kullanımına uygun
-              olacak şekilde tasarlandı.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {/* 01 — Span 2 with live interactive trackpad */}
-            <article className="lg:col-span-2 panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-6 p-6 md:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <div className="text-xs text-[#6c6c78] num">01. Giriş ve Kontrol</div>
-                  <h3 className="text-lg font-semibold text-[#ececee]">
-                    Hassas Dokunmatik Yüzey ve Klavye
-                  </h3>
-                  <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                    Tek parmakla ivmeli imleç hareketi, çift parmakla sağ tık ve kaydırma, tam
-                    F1–F12, yön tuşları ve anlık metin gönderimi.
-                  </p>
-                </div>
-                <div className="text-xs text-[#a1a1aa] flex items-center gap-2">
-                  <span>Sürükle-bırak kilidi</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Ayarlanabilir hassasiyet</span>
-                </div>
-              </div>
-              <div className="md:col-span-6 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                <TrackpadMiniDemo />
-              </div>
-            </article>
-
-            {/* 02 — Span 1 */}
-            <article className="panel p-6 md:p-7 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <div className="text-xs text-[#6c6c78] num">02. Otomasyon</div>
-                <h3 className="text-lg font-semibold text-[#ececee]">
-                  Özelleştirilebilir Makro Deck
-                </h3>
-                <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                  Çoklu profil desteği, ızgara boyutlandırma ve sürükle-bırak tuş sıralama ile tüm
-                  kısayol, OBS sahnesi ve URL komutlarını tek dokunuşa indir.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#a1a1aa]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Grid className="w-3.5 h-3.5 text-[#ececee]" />
-                  <span>Sürükle-Bırak Düzenleyici</span>
-                </span>
-                <span className="num text-[#6c6c78]">2×2 – 5×6</span>
-              </div>
-            </article>
-
-            {/* 03 — Span 1 */}
-            <article className="panel p-6 md:p-7 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <div className="text-xs text-[#6c6c78] num">03. Sistem Yönetimi</div>
-                <h3 className="text-lg font-semibold text-[#ececee]">
-                  Medya, Güç ve Canlı Telemetri
-                </h3>
-                <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                  Ana ses kaydırıcısı, medya oynatma tuşları, yanlış dokunmaya karşı basılı tutmalı
-                  güç komutları ve canlı CPU/RAM geçmiş grafikleri.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#a1a1aa]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-[#ececee]" />
-                  <span>Oturum ve Cihaz İptali</span>
-                </span>
-                <span className="num text-[#6c6c78]">Canlı</span>
-              </div>
-            </article>
-
-            {/* 04 — Span 2 with live interactive dual-display preview */}
-            <article className="lg:col-span-2 panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-6 p-6 md:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <div className="text-xs text-[#6c6c78] num">04. Görüntü Akışı</div>
-                  <h3 className="text-lg font-semibold text-[#ececee]">
-                    Canlı İkinci Ekran Yayını
-                  </h3>
-                  <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                    İkili JPEG protokolüyle bağlantıyı kesmeden monitör ve kalite profili değiştir,
-                    ekran üzerine doğrudan dokunarak veya fareyle kontrol et.
-                  </p>
-                </div>
-                <div className="text-xs text-[#a1a1aa] flex items-center gap-2">
-                  <span>Canlı monitör geçişi</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Tam ekran dokunmatik mod</span>
-                </div>
-              </div>
-              <div className="md:col-span-6 border-t md:border-t-0 md:border-l border-white/[0.06]">
-                <DualDisplayMiniDemo />
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* Section 3: Interactive Browser Control & Test Mode Spotlight */}
-        <section
-          id="canli-test"
-          className="max-w-6xl mx-auto px-5 md:px-8 py-14 md:py-20 border-t border-white/[0.07]"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="text-xs text-[#a1a1aa]">Tarayıcı Kontrolü ve Test Tezgahı</div>
-              <h2
-                className="text-2xl md:text-3xl font-semibold tracking-tight text-[#ececee]"
+              <h1
+                className="nyx-display-ink mt-6 text-[clamp(2.3rem,5.1vw,4.15rem)] font-semibold leading-[1.05] tracking-[-0.04em]"
                 style={{ textWrap: 'balance' }}
               >
-                Telefon bağlamadan tarayıcıdan kontrol et ve tüm komutları canlı test et
-              </h2>
-              <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                Geliştirme ve kurulum doğrulaması için yerleşik{' '}
-                <strong className="text-[#ececee] font-semibold">Tarayıcı</strong> sekmesi, fiziksel
-                klavyen ve faren üzerinden doğrudan WebSocket komutu gönderir. Aynı anda telefonundan
-                gönderdiğin tıklama, metin ve makro komutlarını canlı sanal sahne ve olay günlüğünde
-                anlık olarak izleyebilirsin.
+                Telefonunu ve tarayıcını masaüstü kontrol konsoluna dönüştür.
+              </h1>
+
+              <p className="mt-4 max-w-[56ch] text-[15.5px] leading-relaxed text-[#a1a1aa] sm:text-[17px]">
+                Hassas dokunmatik yüzey, özelleştirilebilir makro deck, canlı ikinci ekran yayını ve
+                sistem telemetrisi tek bir kurulumsuz arayüzde.
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={onQuickBrowserTest}
                   disabled={connecting}
-                  className="btn-primary px-5 py-3 text-sm inline-flex items-center gap-2 whitespace-nowrap"
+                  className="btn-primary inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[14px] whitespace-nowrap"
                 >
-                  <Terminal className="w-4 h-4" />
-                  <span>{connecting ? 'Açılıyor...' : 'Tam Tarayıcı Kontrolünü Aç'}</span>
+                  <span>{connecting ? 'Konsol Açılıyor...' : 'Tarayıcıda Hemen Dene'}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenPairing}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/[0.12] bg-[#0e0e11]/90 px-4 text-[13.5px] font-medium text-[#d4d4d8] transition-colors hover:border-white/[0.26] hover:bg-[#141418] hover:text-white whitespace-nowrap cursor-pointer"
+                >
+                  <QrCode className="h-4 w-4 text-[#8b8b96]" aria-hidden="true" />
+                  <span>QR / PIN ile Eşleştir</span>
                 </button>
               </div>
             </div>
 
-            {/* Interactive Preview Console Card */}
-            <div className="lg:col-span-6 panel p-5 md:p-6 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-                <span className="text-xs font-medium text-[#ececee]">
-                  Hızlı Komut Önizlemesi
-                </span>
-                <span className="text-xs text-[#6c6c78] num">Önizleme Modu</span>
-              </div>
+            <InteractiveConsoleStage onOpenFullTest={onQuickBrowserTest} />
+          </div>
+        </section>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {PREVIEW_ACTIONS.map((item) => {
-                  const Icon = item.Icon;
-                  const active = lastPreviewId === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => runPreviewAction(item)}
-                      className={`key py-3 px-2.5 flex flex-col items-center justify-center gap-1.5 text-xs font-medium ${
-                        active ? 'key-on' : ''
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Section 2: Four Control Modules — Flush 4-Column Architectural Strip */}
+        <section id="moduller" className="scroll-mt-16 border-b border-white/[0.08]">
+          <div className="mx-auto max-w-[1160px] border-x border-white/[0.08]">
+            <div className="flex flex-col gap-2.5 border-b border-white/[0.08] p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+              <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[#ececee] sm:text-[34px]">
+                Dört Kontrol Modülü
+              </h2>
+              <p className="max-w-[46ch] text-[14.5px] text-[#a1a1aa]">
+                WebSocket üzerinden düşük gecikmeli komut aktarımı ve tek oturumda kesintisiz geçiş.
+              </p>
+            </div>
 
-              <div className="inset p-3.5 space-y-1.5 min-h-[112px]">
-                {previewLog.map((line, i) => (
+            <div className="grid grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              {MODULES.map((mod, idx) => {
+                const Icon = mod.Icon;
+                return (
                   <div
-                    key={`${line}-${i}`}
-                    className={`num text-xs truncate ${
-                      i === 0 ? 'text-[#ececee]' : 'text-[#6c6c78]'
-                    }`}
+                    key={mod.id}
+                    className={`nyx-cell-sheen flex flex-col justify-between p-6 sm:p-7 ${
+                      idx === 1 || idx === 3 ? 'sm:border-l sm:border-white/[0.08] lg:border-l-0' : ''
+                    } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.08] lg:border-t-0' : ''}`}
                   >
-                    {line}
+                    <div>
+                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.1] bg-[#121216] text-[#ececee]">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <h3 className="mt-5 text-[16.5px] font-semibold tracking-[-0.015em] text-[#ececee]">
+                        {mod.title}
+                      </h3>
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-[#a1a1aa]">
+                        {mod.description}
+                      </p>
+                    </div>
+                    <div className="mt-6 border-t border-white/[0.07] pt-3.5 num text-[11.5px] text-[#787885]">
+                      {mod.meta}
+                    </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* Section 4: 3-Step Setup Flow */}
-        <section
-          id="kurulum"
-          className="max-w-6xl mx-auto px-5 md:px-8 py-14 md:py-20 border-t border-white/[0.07]"
-        >
-          <div className="max-w-2xl mb-10 space-y-2">
-            <div className="text-xs text-[#a1a1aa]">Hızlı Başlangıç</div>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#ececee]">
-              Üç adımda kullanıma hazır
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="pt-5 border-t border-white/[0.1] space-y-2">
-              <div className="num text-xs text-[#6c6c78]">01</div>
-              <h3 className="text-base font-semibold text-[#ececee]">Tarayıcıdan Eriş</h3>
-              <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                Masaüstünde veya mobilde <span className="num text-[#ececee]">deck.nyxvion.com</span>{' '}
-                adresini aç. İstersen ana ekrana ekleyerek tam ekran PWA olarak kullan.
-              </p>
-            </div>
-            <div className="pt-5 border-t border-white/[0.1] space-y-2">
-              <div className="num text-xs text-[#6c6c78]">02</div>
-              <h3 className="text-base font-semibold text-[#ececee]">QR Okut veya Test Başlat</h3>
-              <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                Telefonunu tek kullanımlık QR kod ya da 6 haneli PIN ile bağla. Hızlı test için tek
-                tıkla tarayıcı kontrol oturumu aç.
-              </p>
-            </div>
-            <div className="pt-5 border-t border-white/[0.1] space-y-2">
-              <div className="num text-xs text-[#6c6c78]">03</div>
-              <h3 className="text-base font-semibold text-[#ececee]">Gerçek Zamanlı Yönet</h3>
-              <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                Dokunmatik yüzey, makro deck, ikinci ekran yayını ve sistem kontrollerini tek
-                oturumda düşük gecikmeyle yönet.
-              </p>
-            </div>
-          </div>
-
-          {/* Standalone Windows (.exe) & Android (.apk) App Downloads */}
-          <div
-            id="masaustu-ajani"
-            className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-5"
-          >
-            {/* Windows Desktop .EXE Card */}
-            <div className="panel p-6 md:p-7 flex flex-col justify-between gap-6">
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 text-xs text-[#a1a1aa]">
-                  <Laptop className="w-3.5 h-3.5 text-[#ececee]" />
-                  <span>Windows Masaüstü Uygulaması (.EXE)</span>
-                </div>
-                <h3 className="text-xl font-semibold tracking-tight text-[#ececee]">
-                  Bilgisayarına özel QR kodlu bağımsız .EXE uygulaması
-                </h3>
-                <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                  Açıldığı anda yalnızca kendi bilgisayarına özel QR kod ve 6 haneli PIN üretir.
-                  Donanım düzeyinde akıcı Win32 fare kontrolü, sistem tepsisi ve Windows başlangıç
-                  desteği içerir.
+        {/* Section 3: Windows .EXE & Android .APK Downloads + Setup */}
+        <section id="indir" className="scroll-mt-16 border-b border-white/[0.08]">
+          <div className="mx-auto max-w-[1160px] border-x border-white/[0.08]">
+            <div className="flex flex-col gap-2.5 border-b border-white/[0.08] p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+              <div>
+                <h2 className="text-[28px] font-semibold tracking-[-0.03em] text-[#ececee] sm:text-[34px]">
+                  İndir ve Eşleştir
+                </h2>
+                <p className="mt-1.5 text-[14.5px] text-[#a1a1aa]">
+                  Her bilgisayar kendine özel izole oda, QR kod ve tek kullanımlık 6 haneli PIN üretir.
                 </p>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                {downloadUrls.exe ? (
+              <span className="num text-[12.5px] text-[#787885]">Windows .EXE · Android .APK · PWA</span>
+            </div>
+
+            <div className="grid grid-cols-1 divide-y divide-white/[0.08] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+              {/* Windows Desktop .EXE */}
+              <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+                <div className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-[12.5px] text-[#8b8b96]">
+                    <Laptop className="h-4 w-4 text-[#ececee]" aria-hidden="true" />
+                    <span>Windows Masaüstü Uygulaması</span>
+                  </div>
+                  <h3 className="text-[22px] font-semibold tracking-[-0.025em] text-[#ececee]">
+                    NyxvionDecks.exe
+                  </h3>
+                  <p className="text-[14px] leading-relaxed text-[#a1a1aa]">
+                    Açıldığı anda bilgisayarına özel QR kod ve 6 haneli PIN oluşturur. Donanım
+                    düzeyinde Win32 fare/klavye kontrolü, sistem tepsisi ve başlangıç desteği içerir.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={downloadUrls.exe}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary flex-1 py-3 px-4 text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                    className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13.5px] whitespace-nowrap"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="h-4 w-4" aria-hidden="true" />
                     <span>NyxvionDecks.exe İndir</span>
                   </a>
-                ) : (
-                  <a
-                    href="/api/agent/download/desktop-bundle"
-                    download="NyxvionDecks-Windows-App.zip"
-                    className="btn-primary flex-1 py-3 px-4 text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={onOpenAgentSetup || onQuickBrowserTest}
+                    disabled={connecting}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#111114] px-4 text-[13px] font-medium text-[#ececee] transition-colors hover:border-white/[0.24] whitespace-nowrap cursor-pointer"
                   >
-                    <Download className="w-4 h-4" />
-                    <span>Windows .EXE Paketini İndir (.zip)</span>
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={onOpenAgentSetup || onQuickBrowserTest}
-                  disabled={connecting}
-                  className="key py-3 px-4 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                >
-                  <Terminal className="w-3.5 h-3.5" />
-                  <span>Kurulum Paneli</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Android Mobile .APK Card */}
-            <div className="panel p-6 md:p-7 flex flex-col justify-between gap-6">
-              <div className="space-y-2.5">
-                <div className="inline-flex items-center gap-2 text-xs text-[#a1a1aa]">
-                  <Smartphone className="w-3.5 h-3.5 text-[#ececee]" />
-                  <span>Android Mobil Uygulaması (.APK)</span>
+                    <Terminal className="h-3.5 w-3.5 text-[#8b8b96]" aria-hidden="true" />
+                    <span>Kurulum Paneli</span>
+                  </button>
                 </div>
-                <h3 className="text-xl font-semibold tracking-tight text-[#ececee]">
-                  Kameralı QR okuyuculu tam ekran Android .APK
-                </h3>
-                <p className="text-sm text-[#a1a1aa] leading-relaxed">
-                  Bilgisayarındaki <strong className="text-[#ececee] font-medium">NyxvionDecks.exe</strong>{' '}
-                  penceresindeki QR kodu kameranla okutup tek saniyede kendi bilgisayarına bağlan —
-                  akıcı dokunmatik yüzey, makro deck ve ikinci ekran avucunda.
-                </p>
               </div>
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                {downloadUrls.apk ? (
+
+              {/* Android Mobile .APK */}
+              <div className="flex flex-col justify-between gap-6 bg-[#0b0b0e] p-6 sm:p-8">
+                <div className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-[12.5px] text-[#8b8b96]">
+                    <Smartphone className="h-4 w-4 text-[#ececee]" aria-hidden="true" />
+                    <span>Android Mobil Uygulaması</span>
+                  </div>
+                  <h3 className="text-[22px] font-semibold tracking-[-0.025em] text-[#ececee]">
+                    NyxvionDecks.apk
+                  </h3>
+                  <p className="text-[14px] leading-relaxed text-[#a1a1aa]">
+                    Yerleşik kameralı QR okuyucuyla bilgisayarındaki NyxvionDecks.exe kodunu okutup
+                    anında bağlan. İstersen kurulumsuz olarak doğrudan mobil tarayıcıdan da kullan.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={downloadUrls.apk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary flex-1 py-3 px-4 text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                    className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13.5px] whitespace-nowrap"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="h-4 w-4" aria-hidden="true" />
                     <span>NyxvionDecks.apk İndir</span>
                   </a>
-                ) : (
-                  <a
-                    href="/api/agent/download/android-bundle"
-                    download="NyxvionDecks-Android-APK.zip"
-                    className="btn-primary flex-1 py-3 px-4 text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={onOpenPairing}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#111114] px-4 text-[13px] font-medium text-[#ececee] transition-colors hover:border-white/[0.24] whitespace-nowrap cursor-pointer"
                   >
-                    <Download className="w-4 h-4" />
-                    <span>Android .APK Paketini İndir (.zip)</span>
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={onOpenPairing}
-                  className="key py-3 px-4 text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                >
-                  <QrCode className="w-3.5 h-3.5" />
-                  <span>QR Okut / Bağlan</span>
-                </button>
+                    <QrCode className="h-3.5 w-3.5 text-[#8b8b96]" aria-hidden="true" />
+                    <span>QR Okut / Bağlan</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Nyxvion Ecosystem — keeps nyxvion.com open as the central hub for all apps */}
-          <div className="mt-14 pt-12 border-t border-white/[0.07]">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div className="space-y-1.5">
-                <div className="text-xs text-[#a1a1aa]">Nyxvion Ekosistemi</div>
-                <h3 className="text-xl font-semibold tracking-tight text-[#ececee]">
-                  Tüm uygulamalar tek çatı altında
-                </h3>
+            {/* Quiet Bridge Back to Main nyxvion.com Brand Portal */}
+            <div className="flex flex-col gap-3 border-t border-white/[0.08] bg-[#0c0c0f] px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px]">
+                <span className="num text-[#ececee]">nyxvion.com</span>
+                <span aria-hidden="true" className="text-[#52525b]">
+                  ·
+                </span>
+                <span className="text-[#a1a1aa]">
+                  Nyxvion Decks, Nyxvion ekosisteminin ilk yayındaki web aracıdır.
+                </span>
               </div>
               <a
                 href="https://nyxvion.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium text-[#ececee] hover:underline inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-1.5 text-[13.5px] font-medium text-[#ececee] hover:text-white hover:underline hover:underline-offset-4 whitespace-nowrap"
               >
-                <span>nyxvion.com Ana Portalına Git</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Ana Portala Git</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <a
-                href="https://nyxvion.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="panel p-5 hover:border-white/[0.16] transition flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#6c6c78] num">
-                    <span>nyxvion.com</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="text-base font-semibold text-[#ececee]">Nyxvion Ana Portal</div>
-                  <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Ana alan adımız her zaman yayında; geliştirdiğimiz tüm yeni Nyxvion uygulamaları
-                    ve araçları burada buluşuyor.
-                  </p>
-                </div>
-                <span className="text-[11px] text-[#ececee] font-medium">Portalı Aç →</span>
-              </a>
-
-              <div className="panel p-5 border-white/[0.16] flex flex-col justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#ececee] num">
-                    <span>deck.nyxvion.com</span>
-                    <span>Aktif</span>
-                  </div>
-                  <div className="text-base font-semibold text-[#ececee]">Nyxvion Decks</div>
-                  <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Dokunmatik yüzey, makro deck, canlı ikinci ekran ve tarayıcı kontrol konsolu.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onQuickBrowserTest}
-                  className="text-left text-[11px] text-[#ececee] font-medium hover:underline cursor-pointer"
-                >
-                  Konsolu Başlat →
-                </button>
-              </div>
-
-              <a
-                href="https://search.nyxvion.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="panel p-5 hover:border-white/[0.16] transition flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#6c6c78] num">
-                    <span>search.nyxvion.com</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="text-base font-semibold text-[#ececee]">Nyxvion Search</div>
-                  <p className="text-xs text-[#a1a1aa] leading-relaxed">
-                    Nyxvion ekosistemine bağlı hızlı ve sade arama servisi.
-                  </p>
-                </div>
-                <span className="text-[11px] text-[#ececee] font-medium">Servise Git →</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-12 panel p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-semibold text-[#ececee]">
-                Kontrol konsolunu hemen test etmeye hazır mısın?
-              </h3>
-              <p className="text-sm text-[#a1a1aa]">
-                Tarayıcı kontrol modunu tek tıkla açabilir veya telefonunu QR ile eşleştirebilirsin.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onOpenPairing}
-                className="key px-4 py-2.5 text-xs font-medium whitespace-nowrap"
-              >
-                QR / PIN Eşleştir
-              </button>
-              <button
-                type="button"
-                onClick={onQuickBrowserTest}
-                disabled={connecting}
-                className="btn-primary px-5 py-2.5 text-xs whitespace-nowrap"
-              >
-                {connecting ? 'Bağlanıyor...' : 'Tarayıcıda Dene'}
-              </button>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-white/[0.07] py-8">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6c6c78]">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/logo.png"
-              alt=""
-              aria-hidden="true"
-              className="w-4 h-4 object-contain shrink-0"
-            />
-            <span className="font-semibold text-[#ececee]">Nyxvion Decks</span>
-            <span aria-hidden="true">·</span>
-            <a
-              href="https://nyxvion.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="num hover:text-[#ececee] transition-colors"
-            >
-              nyxvion.com
-            </a>
-          </div>
-          <div className="flex items-center gap-5">
-            <a href="#ozellikler" className="hover:text-[#ececee] transition-colors">
-              Özellikler
-            </a>
-            <a href="#canli-test" className="hover:text-[#ececee] transition-colors">
-              Canlı Test
-            </a>
-            <button
-              type="button"
-              onClick={onOpenPairing}
-              className="hover:text-[#ececee] transition-colors cursor-pointer"
-            >
-              Cihaz Bağla
-            </button>
+      {/* Shared Graphite v2 Footer */}
+      <footer className="bg-[#09090b]">
+        <div className="mx-auto max-w-[1160px] border-x border-white/[0.08] px-6 py-9 sm:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="inline-flex items-center gap-2.5 text-[14.5px] font-semibold tracking-[-0.02em] text-[#ececee]">
+              <img
+                src="/nyxvion-mark.jpeg"
+                alt="Nyxvion logosu"
+                className="h-6 w-6 shrink-0 rounded object-cover mix-blend-lighten"
+              />
+              <span>
+                Nyxvion Decks <span aria-hidden="true" className="text-[#52525b]">·</span>{' '}
+                <span className="num font-normal text-[#a1a1aa]">deck.nyxvion.com</span>
+              </span>
+            </div>
+
+            <nav aria-label="Altbilgi bağlantıları" className="flex flex-wrap items-center gap-5 text-[13px] text-[#8b8b96]">
+              <a href="#moduller" className="hover:text-[#ececee] transition-colors">
+                Modüller
+              </a>
+              <a href="#indir" className="hover:text-[#ececee] transition-colors">
+                İndir
+              </a>
+              <button
+                type="button"
+                onClick={onOpenPairing}
+                className="hover:text-[#ececee] transition-colors cursor-pointer"
+              >
+                Cihaz Bağla
+              </button>
+              <a
+                href="https://nyxvion.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="num inline-flex items-center gap-1 hover:text-[#ececee] transition-colors"
+              >
+                <span>nyxvion.com</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </nav>
           </div>
         </div>
       </footer>

@@ -116,41 +116,36 @@ export default function App() {
 
   return (
     <div className="h-dvh overflow-hidden bg-[#09090b] text-[#ececee] flex flex-col">
-      {/* Top Bar: 3-zone desktop navigation + compact mobile bar */}
+      {/* Top Bar: 3-zone Graphite v2 console navigation */}
       {!hideChrome && (
-        <header className="flex-none z-30 bg-[#09090b]/95 backdrop-blur-xl border-b border-white/[0.07] pt-[env(safe-area-inset-top)]">
+        <header className="flex-none z-30 bg-[#09090b]/95 backdrop-blur-xl border-b border-white/[0.08] pt-[env(safe-area-inset-top)]">
           <div className="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-4 md:gap-8">
-            {/* Zone 1: Brand + live connection status */}
+            {/* Zone 1: Brand + clean status */}
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/logo.png"
+                src="/nyxvion-mark.jpeg"
                 alt=""
                 aria-hidden="true"
-                className="w-5 h-5 object-contain shrink-0"
+                className="w-6 h-6 rounded object-cover mix-blend-lighten shrink-0"
               />
               <span className="text-[15px] font-semibold tracking-tight text-[#ececee] whitespace-nowrap">
                 Nyxvion Decks
               </span>
-              <span
-                aria-hidden="true"
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  isConnected
-                    ? 'bg-[#4ade80] shadow-[0_0_8px_rgba(74,222,128,0.5)]'
-                    : 'bg-[#fbbf24] animate-pulse'
-                }`}
-              />
-              <span className="hidden lg:inline text-xs text-[#6c6c78] num whitespace-nowrap">
-                {agentStatus?.connected
-                  ? `PC: ${agentStatus.hostname}`
-                  : deviceInfo?.name || 'Bağlı'}
-                {latencyMs !== null ? ` · ${latencyMs} ms` : ''}
+              <span className="hidden lg:inline text-xs text-[#787885] num whitespace-nowrap">
+                ·{' '}
+                {isConnected
+                  ? agentStatus?.connected
+                    ? `PC: ${agentStatus.hostname}`
+                    : deviceInfo?.name || 'Bağlı'
+                  : 'Bağlanıyor...'}
+                {isConnected && latencyMs !== null ? ` · ${latencyMs} ms` : ''}
               </span>
             </div>
 
             {/* Zone 2: Desktop Tab Navigation */}
             <nav
               aria-label="Ana sekmeler"
-              className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#111113] border border-white/[0.07]"
+              className="hidden md:flex items-center gap-1 p-1 rounded-[10px] bg-[#0e0e11] border border-white/[0.08]"
             >
               {TABS.map(({ id, label, Icon }) => {
                 const active = activeTab === id;
@@ -160,9 +155,9 @@ export default function App() {
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => selectTab(id)}
-                    className={`px-3 py-1.5 rounded-[9px] text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-[7px] text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-[#ececee] text-[#09090b]'
+                        ? 'bg-[#ececee] text-[#09090b] font-semibold'
                         : 'text-[#a1a1aa] hover:text-[#ececee] hover:bg-white/[0.04]'
                     }`}
                   >

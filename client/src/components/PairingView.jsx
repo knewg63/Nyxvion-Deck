@@ -168,36 +168,35 @@ export function PairingView({ onPair, onQuickBrowserTest, onBackToSite, error, l
         </div>
       )}
 
-      <div className="w-full max-w-2xl panel p-5 md:p-7 fade-up">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-7 items-start">
+      <div className="w-full max-w-2xl nyx-stage-frame rounded-2xl overflow-hidden fade-up">
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.08] items-stretch">
           {/* Left: Private Per-PC QR Instructions + Camera Scanner Trigger */}
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 text-xs text-[#a1a1aa]">
+          <div className="p-5 md:p-7 space-y-5 flex flex-col justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs text-[#a1a1aa]">
                 <img
-                  src="/logo.png"
+                  src="/nyxvion-mark.jpeg"
                   alt=""
                   aria-hidden="true"
-                  className="w-5 h-5 object-contain shrink-0"
+                  className="w-5 h-5 rounded object-cover mix-blend-lighten shrink-0"
                 />
-                <span className="font-semibold tracking-wide text-[#ececee]">NYXVION DECKS</span>
+                <span className="font-semibold tracking-tight text-[#ececee]">Nyxvion Decks</span>
               </div>
               <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[#ececee]">
                 Bilgisayar Eşleştirme
               </h1>
               <p className="text-xs text-[#a1a1aa] leading-relaxed">
                 Her bilgisayar kendine özel izole odaya, benzersiz QR koda ve tek kullanımlık 6
-                haneli PIN koduna sahiptir. Kimse başka bir kullanıcının kodunu veya ekranını
-                göremez.
+                haneli PIN koduna sahiptir.
               </p>
             </div>
 
-            <div className="inset p-4 space-y-3">
+            <div className="space-y-3 border-t border-white/[0.08] pt-4">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#4ade80] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-[#ececee] shrink-0 mt-0.5" />
                 <div className="text-xs text-[#a1a1aa] leading-relaxed">
                   Bilgisayarında <strong className="text-[#ececee] font-medium">NyxvionDecks.exe</strong>{' '}
-                  uygulamasını aç; ekranda beliren QR kodu kameranla okut veya 6 haneli PIN’i sağa gir.
+                  uygulamasını aç; ekrandaki QR kodu okut veya 6 haneli PIN’i sağa gir.
                 </div>
               </div>
 
@@ -267,7 +266,7 @@ export function PairingView({ onPair, onQuickBrowserTest, onBackToSite, error, l
           </div>
 
           {/* Right: 6-digit PIN Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="p-5 md:p-7 bg-[#0b0b0e] space-y-5 flex flex-col justify-between">
             <div className="space-y-2.5">
               <label htmlFor="pairing-pin" className="eyebrow flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5" />

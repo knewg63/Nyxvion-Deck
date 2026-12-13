@@ -716,27 +716,31 @@ export function StreamDeckView({ deckStore, sendCommand, apiFetch, showToast }) 
                   handleDropSlot(slotIdx);
                 }}
                 onClick={() => handleSlotPress(slotIdx, btn)}
-                className={`key aspect-square sm:aspect-[5/4] rounded-[16px] p-2.5 flex flex-col items-center justify-center gap-2 ${
-                  isFlashed ? 'ring-1 ring-white/55 brightness-125' : ''
+                className={`key aspect-square sm:aspect-[5/4] rounded-[12px] p-3 flex flex-col items-center justify-center gap-2 ${
+                  isFlashed ? 'key-on' : ''
                 } ${isDropTarget ? 'ring-2 ring-white/60' : ''}`}
               >
                 {editMode && (
                   <GripVertical
                     aria-hidden="true"
-                    className="w-3.5 h-3.5 text-[#6c6c78] absolute top-2 right-2"
+                    className="w-3.5 h-3.5 text-[#787885] absolute top-2 right-2"
                   />
                 )}
                 <IconGlyph
                   name={btn.icon}
                   className="w-5 h-5 sm:w-6 sm:h-6"
-                  style={{ color: btn.color || '#ececee' }}
+                  style={isFlashed ? undefined : { color: btn.color || '#ececee' }}
                 />
-                <span className="text-xs font-medium text-[#ececee] leading-tight text-center line-clamp-1">
+                <span
+                  className={`text-xs font-semibold leading-tight text-center line-clamp-1 ${
+                    isFlashed ? 'text-[#09090b]' : 'text-[#ececee]'
+                  }`}
+                >
                   {btn.label}
                 </span>
                 <span
-                  className="w-6 h-[2px] rounded-full opacity-80"
-                  style={{ backgroundColor: btn.color || '#a1a1aa' }}
+                  className="w-5 h-[2px] rounded-full opacity-80"
+                  style={{ backgroundColor: isFlashed ? '#09090b' : btn.color || '#a1a1aa' }}
                 />
               </button>
             );
