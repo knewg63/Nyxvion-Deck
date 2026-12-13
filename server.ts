@@ -880,6 +880,18 @@ async function startServer(): Promise<void> {
 
         if (msgType === 'agent.telemetry') {
           broadcastToAgentRoom(registeredAgentId, { type: 'system.telemetry', payload });
+          return;
+        }
+
+        if (
+          msgType === 'file.offer' ||
+          msgType === 'file.chunk' ||
+          msgType === 'file.complete' ||
+          msgType === 'file.ack' ||
+          msgType === 'file.cancel'
+        ) {
+          broadcastToAgentRoom(registeredAgentId, { type: msgType, payload });
+          return;
         }
       });
 
@@ -960,6 +972,18 @@ async function startServer(): Promise<void> {
 
       if (msgType === 'agent.telemetry') {
         broadcastToAgentRoom(LEGACY_AGENT_ID, { type: 'system.telemetry', payload });
+        return;
+      }
+
+      if (
+        msgType === 'file.offer' ||
+        msgType === 'file.chunk' ||
+        msgType === 'file.complete' ||
+        msgType === 'file.ack' ||
+        msgType === 'file.cancel'
+      ) {
+        broadcastToAgentRoom(LEGACY_AGENT_ID, { type: msgType, payload });
+        return;
       }
     });
 
@@ -1245,6 +1269,32 @@ async function startServer(): Promise<void> {
             payload: systemMonitor.collectSnapshot(),
             req_id: reqId,
           });
+          return;
+        }
+
+        if (
+          msgType === 'file.offer' ||
+          msgType === 'file.chunk' ||
+          msgType === 'file.complete' ||
+          msgType === 'file.ack' ||
+          msgType === 'file.cancel'
+        ) {
+          const forwarded = sendToAgent(roomAgentId, msgType, {
+            ...payload,
+            from_device_id: device.device_id,
+            from_device_name: sourceName,
+          });
+          if (!forwarded && (msgType === 'file.offer' || msgType === 'file.complete')) {
+            sendJson(ws, {
+              type: 'file.ack',
+              payload: {
+                transfer_id: payload.transfer_id,
+                status: 'error',
+                message: 'PC bağlı değil',
+              },
+              req_id: reqId,
+            });
+          }
           return;
         }
 

@@ -7,6 +7,9 @@ __pycache__/
 .env
 
 # Node / Frontend
+node_modules/
+dist/
+nyxvion site/
 client/node_modules/
 client/dist/
 
@@ -14,3 +17,16 @@ client/dist/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Native Rust & Android build outputs
+desktop-app/target/
+mobile-apk/app/build/
+mobile-apk/build/
+mobile-apk/.gradle/
+android-app/app/build/
+android-app/build/
+android-app/.gradle/
+android-app/keystore/
+*.jks
+*.keystore
+*.WebView2/

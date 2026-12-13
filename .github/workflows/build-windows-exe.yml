@@ -1,9 +1,9 @@
-name: Build NyxvionDecks Windows EXE
+name: Build NyxvionDecks Windows EXE (Rust)
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'pc']
     paths:
       - 'desktop-app/**'
       - '.github/workflows/build-windows-exe.yml'
@@ -19,31 +19,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install desktop app dependencies
+      - name: Build native Rust NyxvionDecks.exe
         working-directory: desktop-app
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-
-      - name: Compile standalone NyxvionDecks.exe
-        working-directory: desktop-app
-        run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "NyxvionDecks" --icon "nyxvion.ico" --hidden-import "qrcode" --add-data "logo.png;." --add-data "nyxvion.ico;." nyxvion_desktop.py
+        run: cargo build --release
 
       - name: Upload NyxvionDecks.exe artifact
         uses: actions/upload-artifact@v4
         with:
           name: NyxvionDecks-Windows-EXE
-          path: desktop-app/dist/NyxvionDecks.exe
+          path: desktop-app/target/release/NyxvionDecks.exe
           if-no-files-found: error
 
-      - name: Publish GitHub Release on version tags
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release on tags
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: desktop-app/dist/NyxvionDecks.exe
+          files: desktop-app/target/release/NyxvionDecks.exe

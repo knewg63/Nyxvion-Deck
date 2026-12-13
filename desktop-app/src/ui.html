@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyxvion Decks</title>
+<style>
+  :root {
+    --bg0: #09090b;
+    --bg1: #111113;
+    --bg2: #18181b;
+    --bg3: #242429;
+    --hov: rgba(255, 255, 255, 0.05);
+    --ln: rgba(255, 255, 255, 0.07);
+    --ln2: rgba(255, 255, 255, 0.13);
+    --tx: #f4f4f5;
+    --tx2: #a1a1aa;
+    --tx3: #71717a;
+    --acc: #f4f4f5;
+    --acc2: #ffffff;
+    --accbg: rgba(255, 255, 255, 0.09);
+    --accln: rgba(255, 255, 255, 0.24);
+    --accring: rgba(255, 255, 255, 0.16);
+    --ok: #22c55e;
+    --warn: #eab308;
+    --err: #ef4444;
+    --stagebg:
+      radial-gradient(rgba(255, 255, 255, 0.038) 1px, transparent 1.25px) 0 0 / 22px 22px,
+      radial-gradient(ellipse at 50% 45%, #131316 0%, #09090b 74%);
+    --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg0); color: var(--tx);
+    font-family: var(--sans); font-size: 13px; line-height: 1.4;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  /* FRAMELESS RESIZE HIT STRIPS */
+  .rz { position: fixed; z-index: 95; }
+  .rz-n { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rz-s { bottom: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+  .rz-w { left: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rz-e { right: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+  .rz-nw { top: 0; left: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+  .rz-ne { top: 0; right: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+  .rz-sw { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+  .rz-se { bottom: 0; right: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+
+  /* APP SHELL */
+  .app {
+    display: grid;
+    grid-template-rows: 42px minmax(0, 1fr);
+    width: 100vw; height: 100vh;
+    overflow: hidden; background: var(--bg0);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* UNIFIED FRAMELESS TITLEBAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6px 0 12px; gap: 10px;
+    background: linear-gradient(180deg, #16161d 0%, #111116 100%);
+    border-bottom: 1px solid var(--ln);
+    min-width: 0; z-index: 30;
+  }
+  .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-right: 4px; pointer-events: none; }
+  .brand-logo { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; display: block; }
+  .brand-name { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--tx); }
+  .vdiv { width: 1px; height: 16px; background: var(--ln2); flex-shrink: 0; margin: 0 2px; }
+
+  .prof-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0; }
+  .prof-tabs::-webkit-scrollbar { height: 0; }
+  .prof-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 27px; padding: 0 10px; border-radius: 7px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--tx2); font-size: 12px; font-weight: 500; white-space: nowrap;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .prof-tab:hover { background: var(--hov); color: var(--tx); }
+  .prof-tab.active {
+    background: var(--bg2); color: var(--tx); border-color: var(--ln2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .prof-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tx3); }
+  .prof-tab.active .prof-dot { background: var(--ok); box-shadow: 0 0 6px rgba(62,207,142,0.7); }
+
+  .ghost-btn {
+    height: 27px; padding: 0 9px; border-radius: 7px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--tx2); font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .ghost-btn:hover { background: var(--hov); color: var(--tx); border-color: var(--ln); }
+  .ghost-btn.active { background: var(--bg2); color: var(--tx); border-color: var(--ln2); }
+
+  .top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .conn-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 27px; padding: 0 10px; margin: 0 4px;
+    border-radius: 999px; background: var(--bg2); border: 1px solid var(--ln2);
+    font-size: 11.5px; font-weight: 500; color: var(--tx);
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .conn-pill:hover { background: var(--bg3); border-color: var(--accln); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .status-dot.connected { background: var(--ok); box-shadow: 0 0 7px rgba(62,207,142,0.75); }
+  .status-dot.connecting, .status-dot.reconnecting { background: var(--warn); animation: pulse 1.3s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pin-chip {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--acc2); background: var(--accbg);
+    padding: 1px 6px; border-radius: 4px; letter-spacing: 0.05em;
+  }
+  .clients-txt { color: var(--tx3); font-size: 11px; }
+
+  .win-ctrls { display: flex; align-items: center; gap: 2px; margin-left: 2px; }
+  .win-btn {
+    width: 34px; height: 28px; border-radius: 6px; border: none;
+    background: transparent; color: var(--tx2);
+    display: grid; place-items: center; transition: background 0.12s, color 0.12s;
+  }
+  .win-btn:hover { background: rgba(255,255,255,0.08); color: var(--tx); }
+  .win-btn.close:hover { background: #e11d48; color: #fff; }
+  .win-btn svg { width: 12px; height: 12px; }
+
+  /* MAIN STAGE & EXPLICIT VIEW DISPLAY */
+  .main { min-height: 0; overflow: hidden; position: relative; }
+  .view { display: none; width: 100%; height: 100%; min-height: 0; }
+  .view.view-studio.active {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 304px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .view.view-page.active {
+    display: flex; flex-direction: column; min-height: 0;
+  }
+
+  /* LEFT SIDEBAR (252px) */
+  .sidebar {
+    background: var(--bg1); border-right: 1px solid var(--ln);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .side-top { padding: 10px; border-bottom: 1px solid var(--ln); display: flex; flex-direction: column; gap: 8px; }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: #0c0c10; border: 1px solid var(--ln); border-radius: 8px; padding: 2px;
+  }
+  .seg-btn {
+    height: 26px; border: none; border-radius: 6px; background: transparent;
+    color: var(--tx2); font-size: 12px; font-weight: 600; transition: all 0.12s;
+  }
+  .seg-btn:hover { color: var(--tx); }
+  .seg-btn.active {
+    background: #24242f; color: var(--tx);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.07);
+  }
+  .search-wrap { position: relative; }
+  .search-wrap svg {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 13px; height: 13px; color: var(--tx3); pointer-events: none;
+  }
+  .search-input {
+    width: 100%; height: 30px; padding: 0 9px 0 28px;
+    border-radius: 7px; background: #16161c; border: 1px solid var(--ln);
+    color: var(--tx); font-size: 12px; outline: none;
+  }
+  .search-input:focus { border-color: var(--acc); box-shadow: 0 0 0 2px var(--accring); }
+
+  .side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 8px 14px; }
+  .side-pane { display: none; flex-direction: column; gap: 6px; }
+  .side-pane.active { display: flex; }
+
+  .cat-group { display: flex; flex-direction: column; }
+  .cat-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 6px 4px; background: transparent; border: none;
+    color: var(--tx3); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .cat-hdr:hover { color: var(--tx2); }
+  .cat-hdr-r { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; }
+  .cat-items { display: flex; flex-direction: column; gap: 2px; }
+  .cat-group.collapsed .cat-items { display: none; }
+
+  .act-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 7px; border-radius: 7px; border: 1px solid transparent;
+    cursor: grab; transition: background 0.1s, border-color 0.1s;
+  }
+  .act-row:hover { background: var(--hov); border-color: var(--ln); }
+  .act-row:active { cursor: grabbing; }
+  .act-ico {
+    width: 26px; height: 26px; border-radius: 6px;
+    background: var(--bg2); border: 1px solid var(--ln);
+    display: grid; place-items: center; flex-shrink: 0; color: var(--tx2);
+  }
+  .act-ico svg { width: 15px; height: 15px; }
+  .act-name { flex: 1; font-size: 12px; font-weight: 500; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .act-hint { font-family: var(--mono); font-size: 10px; color: var(--tx3); flex-shrink: 0; }
+
+  .prof-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    background: var(--bg2); border: 1px solid var(--ln); cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .prof-card:hover { background: var(--bg3); border-color: var(--ln2); }
+  .prof-card.active { border-color: var(--accln); background: rgba(255,255,255,0.06); }
+  .prof-meta { min-width: 0; flex: 1; }
+  .prof-title { font-size: 12.5px; font-weight: 600; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prof-sub { font-size: 11px; color: var(--tx3); font-family: var(--mono); }
+  .icon-sm-btn {
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--tx3); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .icon-sm-btn:hover { background: var(--hov); color: var(--tx); border-color: var(--ln); }
+  .icon-sm-btn.danger:hover { color: var(--err); border-color: rgba(240,80,110,0.35); background: rgba(240,80,110,0.08); }
+  .icon-sm-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .icon-sm-btn svg { width: 14px; height: 14px; }
+
+  /* CENTER WORKBENCH STAGE */
+  .stage {
+    background: var(--stagebg);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 14px 18px 12px; min-width: 0; min-height: 0; overflow: hidden;
+    position: relative;
+  }
+  .stage-top {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .stage-crumb { display: flex; align-items: center; gap: 8px; }
+  .stage-prof-name { font-size: 13px; font-weight: 700; color: var(--tx); }
+  .stage-badge {
+    font-family: var(--mono); font-size: 11px; color: var(--tx2);
+    background: var(--bg1); border: 1px solid var(--ln); padding: 2px 7px; border-radius: 5px;
+  }
+
+  /* MULTI-MODULE NYXVION CONSOLE */
+  .console-center {
+    flex: 1; min-height: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px 0;
+  }
+
+  .console-outer {
+    position: relative;
+    border-radius: 22px;
+    padding: 1.5px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.16));
+    box-shadow: 0 26px 64px rgba(0,0,0,0.82);
+    max-width: 100%; max-height: 100%;
+    transition: box-shadow 0.25s, background 0.25s;
+  }
+  .console-outer.edge-matte {
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 26px 64px rgba(0,0,0,0.82);
+  }
+  .console-outer.edge-amber {
+    background: linear-gradient(145deg, rgba(245,158,11,0.58), rgba(217,119,6,0.28));
+    box-shadow: 0 26px 64px rgba(0,0,0,0.82), 0 0 22px rgba(245,158,11,0.12);
+  }
+  .console-outer.edge-steel {
+    background: linear-gradient(145deg, rgba(148,163,184,0.48), rgba(71,85,105,0.24));
+    box-shadow: 0 26px 64px rgba(0,0,0,0.82), 0 0 20px rgba(148,163,184,0.1);
+  }
+
+  .console-chassis {
+    background: linear-gradient(168deg, #1b1b24 0%, #111117 55%, #0c0c10 100%);
+    border-radius: 20px;
+    padding: 10px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -3px 10px rgba(0,0,0,0.65);
+    display: flex; align-items: stretch; gap: 10px;
+  }
+
+  /* LEFT CONSOLE BAY: KEY MATRIX */
+  .bay-keys {
+    background: linear-gradient(180deg, #121218 0%, #0d0d11 100%);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px; padding: 8px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.75);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+
+  .key-well {
+    position: relative; overflow: hidden;
+    border-radius: 10px; padding: 9px;
+    background: #0a0a0e;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: inset 0 3px 14px rgba(0,0,0,0.85);
+  }
+  .key-well.surf-carbon {
+    background-color: #0b0b0f;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.028) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.028) 25%, transparent 25%);
+    background-size: 12px 12px;
+  }
+  .key-well.surf-brushed {
+    background-color: #0b0b0e;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+  }
+  .key-well.surf-glass {
+    background:
+      linear-gradient(145deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.01) 50%, rgba(0,0,0,0.4) 100%),
+      #0c0c0f;
+  }
+
+  .deck-grid { display: grid; gap: 8px; justify-content: center; position: relative; z-index: 1; }
+
+  /* TRUE 3D GLASS KEYCAPS */
+  .keycap {
+    position: relative; width: 74px; height: 74px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1b1b24 0%, #121218 100%);
+    border: 1px solid rgba(255,255,255,0.11);
+    box-shadow:
+      1.5px 3.5px 0 #050508,
+      0 8px 16px rgba(0,0,0,0.68),
+      inset 0 1px 0 rgba(255,255,255,0.14);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 7px 5px; gap: 4px; overflow: hidden; cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease;
+  }
+  /* Top glass dome sheen */
+  .keycap::before {
+    content: ""; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; z-index: 2;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 38%, transparent 55%, rgba(0,0,0,0.35) 100%);
+  }
+  /* Razor-sharp top & left edge catchlight */
+  .key-rim {
+    position: absolute; top: 1px; left: 8px; right: 8px; height: 1.5px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.52), transparent);
+    pointer-events: none; z-index: 3; opacity: 0.72;
+  }
+  .key-wash { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+
+  .keycap:hover { border-color: rgba(255,255,255,0.26); }
+  .keycap:active {
+    transform: translate(1px, 2.5px);
+    box-shadow: 0.5px 1px 0 #050508, 0 3px 8px rgba(0,0,0,0.6);
+  }
+  .keycap.selected {
+    border: 1.5px solid var(--acc);
+    box-shadow:
+      1.5px 3.5px 0 #050508,
+      0 0 0 3px var(--accring),
+      0 10px 22px rgba(0,0,0,0.75);
+  }
+  .keycap.drag-over { border: 1.5px dashed var(--acc2); box-shadow: 0 0 0 3px var(--accring); }
+  .keycap.flash::after {
+    content: ""; position: absolute; inset: 0; background: #fff; opacity: 0;
+    z-index: 4; pointer-events: none; animation: keyFlash 0.3s ease-out;
+  }
+  @keyframes keyFlash { from { opacity: 0.28; } to { opacity: 0; } }
+
+  .keycap.empty {
+    background: rgba(14, 14, 20, 0.72);
+    border: 1px dashed rgba(255,255,255,0.11);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .keycap.empty::before { opacity: 0.25; }
+  .keycap.empty:hover { border-color: rgba(255,255,255,0.34); }
+  .keycap.empty.selected { border: 1.5px solid var(--acc); box-shadow: 0 0 0 3px var(--accring); }
+  .keycap-plus { font-size: 17px; color: var(--tx3); opacity: 0.35; z-index: 1; }
+  .keycap.empty:hover .keycap-plus { opacity: 0.88; color: var(--acc2); }
+
+  .key-ico { width: 22px; height: 22px; z-index: 1; color: var(--tx); flex-shrink: 0; }
+  .key-ico svg { width: 100%; height: 100%; }
+  .key-lbl {
+    font-size: 10.5px; font-weight: 600; color: var(--tx); z-index: 1;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  }
+  .key-sub {
+    font-family: var(--mono); font-size: 8.5px; color: var(--tx2); z-index: 1;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .deck-grid.compact { gap: 6px; }
+  .deck-grid.compact .keycap { width: 62px; height: 62px; border-radius: 10px; padding: 4px; gap: 2px; }
+  .deck-grid.compact .key-ico { width: 18px; height: 18px; }
+  .deck-grid.compact .key-lbl { font-size: 9.5px; }
+  .deck-grid.compact .key-sub { font-size: 8px; }
+
+  /* LIVE WIDGET KEY RENDERINGS */
+  .w-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--tx); z-index: 1; line-height: 1.05; }
+  .w-bar-bg { width: 78%; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; z-index: 1; }
+  .w-bar-fill { height: 100%; border-radius: 99px; background: var(--acc); transition: width 0.3s; }
+
+  /* RIGHT CONSOLE BAY: COMPANION OLED + ROTARY DIAL */
+  .bay-right {
+    width: 182px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .oled-module {
+    background: linear-gradient(180deg, #101016 0%, #09090d 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 13px; padding: 10px 11px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.82), 0 1px 0 rgba(255,255,255,0.06);
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .oled-module::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 42%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), transparent);
+    pointer-events: none;
+  }
+  .oled-top { display: flex; align-items: center; justify-content: space-between; }
+  .oled-clock { font-family: var(--mono); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--tx); }
+  .oled-live { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 9.5px; color: var(--tx2); }
+  .oled-bars { display: flex; flex-direction: column; gap: 6px; }
+  .obar-row { display: flex; flex-direction: column; gap: 3px; }
+  .obar-lbl { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--tx2); }
+  .obar-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .obar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+  .oled-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .oled-pin {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--acc2);
+    background: var(--accbg); border: 1px solid var(--accln);
+    padding: 2px 7px; border-radius: 5px;
+  }
+  .oled-pin:hover { background: rgba(255,255,255,0.16); }
+  .oled-dev { font-size: 10px; color: var(--tx3); font-family: var(--mono); }
+
+  /* SCULPTED ROTARY VOLUME DIAL BAY */
+  .dial-module {
+    flex: 1;
+    background: linear-gradient(180deg, #131319 0%, #0b0b0f 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 13px; padding: 10px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .dial-wrap {
+    position: relative; width: 126px; height: 126px;
+    cursor: ns-resize; touch-action: none;
+  }
+  .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .dial-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; pointer-events: none;
+  }
+  .dial-pct { font-family: var(--mono); font-size: 19px; font-weight: 700; color: var(--tx); line-height: 1; }
+  .dial-lbl { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tx3); margin-top: 3px; }
+  .dial-lbl.muted { color: var(--err); }
+
+  .hw-transport { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .tport-btn {
+    height: 30px; border-radius: 7px;
+    background: linear-gradient(180deg, #1f1f28 0%, #15151c 100%);
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 2px 0 #07070a, inset 0 1px 0 rgba(255,255,255,0.09);
+    color: var(--tx2); display: grid; place-items: center; transition: all 0.08s;
+  }
+  .tport-btn:hover { color: var(--tx); border-color: rgba(255,255,255,0.2); }
+  .tport-btn:active { transform: translateY(1.5px); box-shadow: none; }
+  .tport-btn svg { width: 14px; height: 14px; }
+
+  /* FLOATING HARDWARE CUSTOMIZATION PILLS BELOW CONSOLE */
+  .stage-foot { display: flex; flex-direction: column; align-items: center; gap: 7px; flex-shrink: 0; position: relative; }
+  .dock-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .dock-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 29px; padding: 0 11px; border-radius: 999px;
+    background: var(--bg1); border: 1px solid var(--ln2);
+    font-size: 11.5px; font-weight: 500; color: var(--tx2);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35); transition: all 0.12s;
+  }
+  .dock-pill:hover { background: var(--bg2); color: var(--tx); border-color: var(--accln); }
+  .dock-pill b { color: var(--tx); font-weight: 600; }
+  .dock-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stage-hint { font-size: 11px; color: var(--tx3); }
+
+  /* POPOVERS & CUSTOM DROPDOWNS (ZERO NATIVE SELECT) */
+  .popover {
+    position: fixed; z-index: 85; display: none; min-width: 190px;
+    background: #1b1b24; border: 1px solid var(--ln2); border-radius: 10px; padding: 5px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.68);
+  }
+  .popover.open { display: flex; flex-direction: column; gap: 2px; }
+  .pop-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 6px; border: none; background: transparent;
+    color: var(--tx2); font-size: 12px; text-align: left;
+  }
+  .pop-opt:hover { background: var(--hov); color: var(--tx); }
+  .pop-opt.active { background: var(--accbg); color: var(--tx); }
+  .pop-check { color: var(--acc2); font-weight: 700; }
+
+  .cselect-btn {
+    width: 100%; height: 32px; padding: 0 10px; border-radius: 7px;
+    background: #16161d; border: 1px solid var(--ln);
+    color: var(--tx); font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: border-color 0.12s;
+  }
+  .cselect-btn:hover { border-color: var(--ln2); }
+  .cselect-btn svg { width: 13px; height: 13px; color: var(--tx3); flex-shrink: 0; }
+
+  /* RIGHT CONTEXTUAL INSPECTOR (320px) */
+  .inspector {
+    background: var(--bg1); border-left: 1px solid var(--ln);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .insp-head {
+    padding: 12px 14px; border-bottom: 1px solid var(--ln);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .insp-kicker { font-family: var(--mono); font-size: 10.5px; color: var(--tx3); text-transform: uppercase; }
+  .insp-title { font-size: 15px; font-weight: 700; color: var(--tx); margin-top: 2px; }
+  .save-badge { font-size: 10.5px; color: var(--ok); margin-top: 2px; display: block; }
+  .save-badge.saving { color: var(--warn); }
+  .insp-head-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+  .btn {
+    height: 30px; padding: 0 11px; border-radius: 7px;
+    background: var(--bg2); border: 1px solid var(--ln2);
+    color: var(--tx); font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap; transition: all 0.12s;
+  }
+  .btn:hover { background: var(--bg3); border-color: rgba(255,255,255,0.2); }
+  .btn.primary {
+    background: #f4f4f5; border-color: #f4f4f5; color: #09090b;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .btn.primary:hover { background: #ffffff; border-color: #ffffff; }
+  .btn.danger { color: var(--err); border-color: rgba(240,80,110,0.32); }
+  .btn.danger:hover { background: rgba(240,80,110,0.1); }
+  .btn.recording { background: rgba(240,80,110,0.18); border-color: var(--err); color: var(--err); }
+
+  .insp-body {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .insp-sec {
+    background: var(--bg2); border: 1px solid var(--ln);
+    border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sec-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tx3); }
+
+  /* 2x4 VISUAL ACTION TYPE PILLS */
+  .kind-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .kind-pill {
+    height: 28px; border-radius: 6px; border: 1px solid var(--ln);
+    background: #15151c; color: var(--tx2); font-size: 11px; font-weight: 600;
+    transition: all 0.11s;
+  }
+  .kind-pill:hover { color: var(--tx); border-color: var(--ln2); }
+  .kind-pill.active { background: var(--accbg); border-color: var(--accln); color: var(--acc2); }
+
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field label { font-size: 11px; font-weight: 500; color: var(--tx2); }
+  .input {
+    width: 100%; height: 32px; padding: 0 9px; border-radius: 7px;
+    background: #15151c; border: 1px solid var(--ln);
+    color: var(--tx); font-size: 12.5px; outline: none;
+  }
+  .input:focus { border-color: var(--acc); box-shadow: 0 0 0 2px var(--accring); }
+  .input.mono { font-family: var(--mono); font-size: 12px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .hotkey-row { display: flex; gap: 6px; }
+
+  .look-top { display: flex; gap: 10px; align-items: center; }
+  .preview-thumb { width: 68px; height: 68px; flex-shrink: 0; pointer-events: none; border-radius: 11px; padding: 5px; }
+  .preview-thumb .key-ico { width: 20px; height: 20px; }
+  .preview-thumb .key-lbl { font-size: 10px; }
+  .preview-thumb .key-sub { font-size: 8.5px; }
+  .look-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+  .swatch-row { display: flex; align-items: center; gap: 8px; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid transparent; transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accring); }
+
+  .icon-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+    background: #15151c; border: 1px solid var(--ln); border-radius: 8px; padding: 6px;
+  }
+  .ico-btn {
+    height: 28px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--tx2); display: grid; place-items: center;
+  }
+  .ico-btn:hover { background: var(--hov); color: var(--tx); }
+  .ico-btn.active { background: var(--accbg); border-color: var(--accln); color: var(--acc2); }
+  .ico-btn svg { width: 15px; height: 15px; }
+
+  /* CUSTOM FADER TRACK (NO NATIVE RANGE) */
+  .cfader {
+    position: relative; width: 100%; height: 24px;
+    display: flex; align-items: center; cursor: pointer; touch-action: none;
+  }
+  .cfader-track {
+    width: 100%; height: 6px; border-radius: 99px;
+    background: var(--bg3); position: relative; overflow: hidden;
+  }
+  .cfader-fill { height: 100%; border-radius: 99px; background: #e4e4e7; }
+  .cfader-thumb {
+    position: absolute; top: 50%; width: 14px; height: 14px;
+    border-radius: 50%; background: #ffffff; border: 2px solid #09090b;
+    transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(0,0,0,0.55); pointer-events: none;
+  }
+
+  /* SUB-PAGES */
+  .page-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .page-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .page-hdr-l { display: flex; align-items: center; gap: 12px; }
+  .page-hdr h2 { font-size: 17px; font-weight: 700; }
+  .page-sub { font-size: 12px; color: var(--tx2); margin-top: 2px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    background: var(--bg1); border: 1px solid var(--ln); border-radius: 11px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-title { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tx3); }
+
+  .pair-stage { background: var(--stagebg); }
+  .pair-shell {
+    max-width: 880px; width: 100%; margin: auto;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .pair-grid { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: stretch; }
+  .pair-hero {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 15px; border-radius: 10px;
+    background: var(--bg0); border: 1px solid var(--ln2);
+  }
+  .pair-hero.ready { border-color: rgba(62, 207, 142, 0.35); background: rgba(62, 207, 142, 0.06); }
+  .pair-hero-title { font-size: 15px; font-weight: 700; color: var(--tx); }
+  .pair-hero-sub { font-size: 12px; color: var(--tx2); margin-top: 2px; }
+  .pair-steps { display: flex; flex-direction: column; gap: 6px; }
+  .pair-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 10px; border-radius: 7px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--ln);
+    font-size: 12px; color: var(--tx2);
+  }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    background: var(--accbg); border: 1px solid var(--accln);
+    color: var(--acc2); font-family: var(--mono); font-size: 11px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .qr-frame {
+    width: 216px; height: 216px; margin: 4px auto; background: #fff;
+    border-radius: 12px; padding: 12px; display: grid; place-items: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  .qr-frame svg { width: 100%; height: 100%; }
+  .qr-wait { color: #52525b; font-size: 12px; font-weight: 500; text-align: center; }
+  .pin-tiles { display: flex; justify-content: center; gap: 7px; cursor: pointer; }
+  .pin-tile {
+    width: 40px; height: 46px; border-radius: 8px; background: var(--bg0);
+    border: 1px solid var(--ln2); display: grid; place-items: center;
+    font-family: var(--mono); font-size: 19px; font-weight: 700; color: var(--tx);
+  }
+  .pin-tiles:hover .pin-tile { border-color: var(--acc); }
+
+  .kv-list { display: flex; flex-direction: column; gap: 7px; }
+  .kv-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: 7px; background: var(--bg0); border: 1px solid var(--ln); font-size: 12px;
+  }
+  .kv-k { color: var(--tx2); }
+  .kv-v { font-family: var(--mono); color: var(--tx); text-align: right; }
+
+  .topo-canvas {
+    position: relative; width: 100%; height: 240px;
+    background: var(--stagebg); border: 1px solid var(--ln); border-radius: 9px; overflow: hidden;
+  }
+  .topo-mon {
+    position: absolute; background: var(--bg2); border: 2px solid var(--ln2);
+    border-radius: 8px; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 6px; transition: border-color 0.12s;
+  }
+  .topo-mon:hover { border-color: var(--acc2); }
+  .topo-mon.active { border-color: #e4e4e7; background: rgba(255,255,255,0.09); }
+
+  .metric-val { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+  .spark { width: 100%; height: 50px; display: block; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 11px; border-radius: 8px; background: var(--bg0); border: 1px solid var(--ln);
+  }
+  .switch {
+    position: relative; width: 38px; height: 20px; border-radius: 999px;
+    background: #27272a; border: none; transition: background 0.14s;
+  }
+  .switch.on { background: #e4e4e7; }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+    border-radius: 50%; background: #71717a; transition: transform 0.14s, background 0.14s;
+  }
+  .switch.on::after { transform: translateX(18px); background: #09090b; }
+
+  .log-list { display: flex; flex-direction: column; gap: 5px; max-height: 270px; overflow-y: auto; }
+  .log-row {
+    display: grid; grid-template-columns: 60px 58px 1fr; gap: 8px; align-items: center;
+    padding: 6px 9px; border-radius: 6px; background: var(--bg0); border: 1px solid var(--ln); font-size: 11.5px;
+  }
+  .log-t { font-family: var(--mono); color: var(--tx3); }
+  .log-k {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase; text-align: center;
+    padding: 2px 4px; border-radius: 4px; background: var(--bg2); color: var(--tx2);
+  }
+  .log-k.auth { background: var(--accbg); color: var(--acc2); }
+  .log-k.deck { background: rgba(62,207,142,0.14); color: var(--ok); }
+  .log-k.error { background: rgba(240,80,110,0.16); color: var(--err); }
+
+  /* FILE TRANSFER VIEW */
+  .dropzone {
+    border: 1.5px dashed var(--ln2); border-radius: 11px;
+    background: var(--bg1); padding: 26px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    text-align: center; cursor: pointer; transition: border-color 0.14s, background 0.14s;
+  }
+  .dropzone:hover, .dropzone.drag-over { border-color: #e4e4e7; background: var(--bg2); }
+  .drop-ico {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--bg2); border: 1px solid var(--ln2);
+    display: grid; place-items: center; color: var(--tx);
+  }
+  .drop-ico svg { width: 20px; height: 20px; }
+  .tx-list { display: flex; flex-direction: column; gap: 7px; }
+  .tx-row {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr) 120px auto; gap: 12px; align-items: center;
+    padding: 10px 12px; border-radius: 8px; background: var(--bg0); border: 1px solid var(--ln);
+  }
+  .tx-dir {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase;
+    text-align: center; padding: 3px 6px; border-radius: 5px;
+    background: var(--bg2); border: 1px solid var(--ln2); color: var(--tx2);
+  }
+  .tx-dir.receive { color: var(--ok); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.08); }
+  .tx-name { font-size: 13px; font-weight: 600; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { font-family: var(--mono); font-size: 11px; color: var(--tx3); margin-top: 2px; }
+  .tx-prog { display: flex; flex-direction: column; gap: 4px; }
+  .tx-bar-bg { width: 100%; height: 5px; border-radius: 99px; background: var(--bg3); overflow: hidden; }
+  .tx-bar-fill { height: 100%; background: #e4e4e7; transition: width 0.2s; }
+  .tx-bar-fill.err { background: var(--err); }
+  .tx-bar-fill.ok { background: var(--ok); }
+
+  .ctx-menu {
+    position: fixed; min-width: 158px; z-index: 88; display: none;
+    background: #1b1b24; border: 1px solid var(--ln2); border-radius: 9px; padding: 4px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  }
+  .ctx-menu.open { display: flex; flex-direction: column; gap: 2px; }
+  .ctx-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 9px; border-radius: 6px; border: none; background: transparent;
+    color: var(--tx); font-size: 12px; text-align: left;
+  }
+  .ctx-item:hover { background: var(--hov); }
+  .ctx-item.danger { color: var(--err); }
+  .ctx-kbd { font-family: var(--mono); font-size: 10px; color: var(--tx3); }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+    display: none; place-items: center; z-index: 90;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    width: 340px; background: #1c1c24; border: 1px solid var(--ln2);
+    border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.78);
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(14px);
+    background: #1c1c24; border: 1px solid var(--accln); color: var(--tx);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: all 0.18s; z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<!-- FRAMELESS WINDOW RESIZE EDGES -->
+<div class="rz rz-n" data-rz="n"></div>
+<div class="rz rz-s" data-rz="s"></div>
+<div class="rz rz-w" data-rz="w"></div>
+<div class="rz rz-e" data-rz="e"></div>
+<div class="rz rz-nw" data-rz="nw"></div>
+<div class="rz rz-ne" data-rz="ne"></div>
+<div class="rz rz-sw" data-rz="sw"></div>
+<div class="rz rz-se" data-rz="se"></div>
+
+<div class="app">
+  <!-- UNIFIED FRAMELESS HEADER -->
+  <header class="topbar" id="topbar">
+    <div class="top-left">
+      <div class="brand">
+        <img src="__LOGO_DATA_URI__" class="brand-logo" alt="Nyxvion">
+        <span class="brand-name">Nyxvion</span>
+      </div>
+      <div class="vdiv"></div>
+      <div class="prof-tabs" id="topProfTabs"></div>
+      <button class="ghost-btn" id="btnTopNewProf" title="Yeni Profil Oluştur">+ Yeni</button>
+    </div>
+
+    <div class="top-right">
+      <button class="ghost-btn" data-nav="studio">Deck</button>
+      <button class="ghost-btn" data-nav="files">Dosyalar</button>
+      <button class="ghost-btn active" data-nav="pair">Bağlan</button>
+      <button class="ghost-btn" data-nav="monitors">Ekranlar</button>
+      <button class="ghost-btn" data-nav="system">Sistem</button>
+      <button class="conn-pill" id="topConnPill" title="Mobil Eşleştirme">
+        <span class="status-dot connecting" id="topDot"></span>
+        <span id="topConnTxt">Bağlanıyor</span>
+        <span class="pin-chip" id="topPin">------</span>
+        <span class="clients-txt" id="topClients">0 cihaz</span>
+      </button>
+      <div class="win-ctrls">
+        <button class="win-btn" id="winMin" title="Küçült"><svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <button class="win-btn" id="winMax" title="Ekranı Kapla"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="win-btn close" id="winClose" title="Kapat"><svg viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.3"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- VIEW 1: DECK CONSOLE STUDIO -->
+    <section class="view view-studio" id="view-studio">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="side-top">
+          <div class="seg">
+            <button class="seg-btn active" id="segActions">Eylemler</button>
+            <button class="seg-btn" id="segProfiles">Profiller</button>
+          </div>
+          <div class="search-wrap" id="sideSearchWrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="search-input" id="libSearch" placeholder="Ara: widget, kısayol, OBS...">
+          </div>
+        </div>
+        <div class="side-scroll">
+          <div class="side-pane active" id="paneActions"></div>
+          <div class="side-pane" id="paneProfiles"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER CONSOLE STAGE -->
+      <section class="stage">
+        <div class="stage-top">
+          <div class="stage-crumb">
+            <span class="stage-prof-name" id="stageProfName">Main Studio</span>
+            <span class="stage-badge" id="stageKeyCount">0 / 15 tuş</span>
+          </div>
+          <span class="stage-badge" id="stageHostBadge">Nyxvion Console MK·II</span>
+        </div>
+
+        <div class="console-center">
+          <div class="console-outer" id="consoleOuter">
+            <div class="console-chassis">
+              <!-- LEFT BAY: 3D GLASS KEY MATRIX -->
+              <div class="bay-keys">
+                <div class="key-well" id="keyWell">
+                  <div class="deck-grid" id="deckGrid"></div>
+                </div>
+              </div>
+
+              <!-- RIGHT BAY: COMPANION OLED + ROTARY DIAL -->
+              <div class="bay-right">
+                <div class="oled-module">
+                  <div class="oled-top">
+                    <span class="oled-clock" id="oledClock">00:00</span>
+                    <span class="oled-live"><span class="status-dot connecting" id="oledDot"></span><span id="oledStatus">BAĞLANIYOR</span></span>
+                  </div>
+                  <div class="oled-bars">
+                    <div class="obar-row">
+                      <div class="obar-lbl"><span>CPU</span><span id="oledCpuTxt">0%</span></div>
+                      <div class="obar-track"><div class="obar-fill" id="oledCpuBar" style="width:0%; background:#e4e4e7"></div></div>
+                    </div>
+                    <div class="obar-row">
+                      <div class="obar-lbl"><span>RAM</span><span id="oledRamTxt">0%</span></div>
+                      <div class="obar-track"><div class="obar-fill" id="oledRamBar" style="width:0%; background:#71717a"></div></div>
+                    </div>
+                  </div>
+                  <div class="oled-foot">
+                    <span class="oled-dev" id="oledClients">0 cihaz</span>
+                    <button class="oled-pin" id="oledPinBtn" title="PIN Kopyala">PIN ------</button>
+                  </div>
+                </div>
+
+                <div class="dial-module">
+                  <div class="dial-wrap" id="rotaryDial" title="Çevir / Sürükle: Ses · Tıkla: Sessize Al">
+                    <svg class="dial-svg" viewBox="0 0 140 140">
+                      <defs>
+                        <radialGradient id="capGrad" cx="42%" cy="35%" r="65%">
+                          <stop offset="0%" stop-color="#343440"/>
+                          <stop offset="55%" stop-color="#202028"/>
+                          <stop offset="100%" stop-color="#131318"/>
+                        </radialGradient>
+                        <linearGradient id="knurlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#2d2d37"/>
+                          <stop offset="50%" stop-color="#15151b"/>
+                          <stop offset="100%" stop-color="#282832"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- Dark Recessed Well -->
+                      <circle cx="70" cy="70" r="64" fill="#07070a" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                      <!-- 270deg Base Arc -->
+                      <path id="dialBaseArc" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4.5" stroke-linecap="round"/>
+                      <!-- 270deg Glowing Active Level Arc -->
+                      <path id="dialGlowArc" fill="none" stroke="#e4e4e7" stroke-width="5" stroke-linecap="round" opacity="0.95"/>
+                      <!-- Rotating Knurled Body + Indicator -->
+                      <g id="dialRotor">
+                        <circle cx="70" cy="70" r="49" fill="url(#knurlGrad)"/>
+                        <circle cx="70" cy="70" r="47.5" fill="none" stroke="rgba(0,0,0,0.65)" stroke-width="3" stroke-dasharray="1.8 2.4"/>
+                        <circle cx="70" cy="70" r="41" fill="url(#capGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+                        <circle cx="70" cy="70" r="34" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <circle cx="70" cy="70" r="25" fill="#101016" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                        <line x1="70" y1="24" x2="70" y2="33" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                      </g>
+                    </svg>
+                    <div class="dial-center">
+                      <span class="dial-pct" id="dialPct">50%</span>
+                      <span class="dial-lbl" id="dialLbl">SES</span>
+                    </div>
+                  </div>
+
+                  <div class="hw-transport">
+                    <button class="tport-btn" id="btnPrev" title="Önceki Parça"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+                    <button class="tport-btn" id="btnPlay" title="Oynat / Duraklat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+                    <button class="tport-btn" id="btnNext" title="Sonraki Parça"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="dock-pills">
+            <button class="dock-pill" id="pillEdge"><span class="dock-dot" id="pillEdgeDot" style="background:#e4e4e7"></span><span>Çerçeve:</span><b id="pillEdgeLbl">Titanyum</b></button>
+            <button class="dock-pill" id="pillSurface"><span>Yüzey:</span><b id="pillSurfaceLbl">Mat Siyah</b></button>
+            <button class="dock-pill" id="pillGrid"><span>Düzen:</span><b id="pillGridLbl">3×5</b></button>
+            <button class="dock-pill" id="pillPair"><span>Mobil QR</span></button>
+          </div>
+          <div class="stage-hint">Tıkla seç · Çift tıkla çalıştır · Sürükle sırala · Tekerlekle sesi çevir · Sağ tık menü</div>
+        </div>
+      </section>
+
+      <!-- RIGHT CONTEXTUAL INSPECTOR -->
+      <aside class="inspector">
+        <div class="insp-head">
+          <div>
+            <div class="insp-kicker" id="inspKicker">SLOT #1 · MAIN STUDIO</div>
+            <div class="insp-title" id="inspTitle">Tuş</div>
+            <span class="save-badge" id="saveBadge">Kaydedildi</span>
+          </div>
+          <div class="insp-head-btns">
+            <button class="btn primary" id="btnTestSlot">Test Et</button>
+            <button class="icon-sm-btn danger" id="btnClearSlot" title="Slotu Temizle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="insp-body">
+          <div class="insp-sec">
+            <div class="sec-lbl">Eylem</div>
+            <div class="kind-grid" id="kindGrid">
+              <button class="kind-pill" data-kind="hotkey">Kısayol</button>
+              <button class="kind-pill" data-kind="media">Medya</button>
+              <button class="kind-pill" data-kind="app">Uygulama</button>
+              <button class="kind-pill" data-kind="url">Web URL</button>
+              <button class="kind-pill" data-kind="obs">OBS</button>
+              <button class="kind-pill" data-kind="text">Metin</button>
+              <button class="kind-pill" data-kind="power">Güç</button>
+              <button class="kind-pill" data-kind="widget">Widget</button>
+            </div>
+            <div id="dynActionArea" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="insp-sec">
+            <div class="sec-lbl">Görünüm</div>
+            <div class="look-top">
+              <div class="keycap preview-thumb" id="inspPreview"></div>
+              <div class="look-fields">
+                <div class="field">
+                  <label>Başlık</label>
+                  <input class="input" id="fLabel" maxlength="16" placeholder="Örn: Kopyala">
+                </div>
+                <div class="field">
+                  <label>Alt Etiket</label>
+                  <input class="input mono" id="fSub" maxlength="16" placeholder="Ctrl+C">
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Renk Tonu</label>
+              <div class="swatch-row" id="swatchRow"></div>
+            </div>
+
+            <div class="field">
+              <label>İkon</label>
+              <div class="icon-grid" id="iconGrid"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: PAIRING (DEFAULT STARTUP GATE WHEN NO MOBILE CONNECTED) -->
+    <section class="view view-page pair-stage active" id="view-pair">
+      <div class="page-scroll">
+        <div class="pair-shell">
+          <div class="pair-grid">
+            <div class="card" style="align-items:center; text-align:center; justify-content:space-between">
+              <div class="card-title">Hızlı Eşleştirme</div>
+              <div class="qr-frame" id="qrBox"><div class="qr-wait">Nyxvion sunucusuna bağlanılıyor...</div></div>
+              <div class="pin-tiles" id="pinTiles" title="Kopyalamak için tıkla">
+                <div class="pin-tile">·</div><div class="pin-tile">·</div><div class="pin-tile">·</div>
+                <div class="pin-tile">·</div><div class="pin-tile">·</div><div class="pin-tile">·</div>
+              </div>
+              <div style="display:flex; gap:8px; justify-content:center; width:100%">
+                <button class="btn primary" id="btnRefreshPin">QR / PIN Yenile</button>
+                <button class="btn" id="btnCopyUrl">Linki Kopyala</button>
+              </div>
+            </div>
+
+            <div class="card" style="justify-content:space-between">
+              <div class="pair-hero" id="pairHero">
+                <span class="status-dot connecting" id="pairHeroDot" style="width:10px; height:10px"></span>
+                <div>
+                  <div class="pair-hero-title" id="pairHeroTitle">Sunucuya bağlanılıyor...</div>
+                  <div class="pair-hero-sub" id="pairHeroSub">Telefonunuzdan bağlandığınızda kontrol konsolu otomatik olarak açılır.</div>
+                </div>
+              </div>
+
+              <div class="pair-steps">
+                <div class="pair-step"><span class="step-num">1</span><span>Telefondan <b>Nyxvion Decks</b> uygulamasını veya <b>deck.nyxvion.com</b> adresini açın.</span></div>
+                <div class="pair-step"><span class="step-num">2</span><span>Soldaki <b>QR kodu</b> okutun ya da <b>6 haneli PIN</b> kodunu girin.</span></div>
+                <div class="pair-step"><span class="step-num">3</span><span>Cihaz bağlandığında konsol stüdyosu anında açılır.</span></div>
+              </div>
+
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">Durum</span><span class="kv-v" id="pairState">Bağlanıyor...</span></div>
+                <div class="kv-row"><span class="kv-k">Bağlı Cihaz</span><span class="kv-v" id="pairClients">0</span></div>
+                <div class="kv-row"><span class="kv-k">Bilgisayar (Host)</span><span class="kv-v" id="pairHost">-</span></div>
+                <div class="kv-row"><span class="kv-k">Machine ID</span><span class="kv-v" id="pairMachine">-</span></div>
+                <div class="kv-row"><span class="kv-k">Relay Adresi</span><span class="kv-v" id="pairRelay">-</span></div>
+                <div class="kv-row"><span class="kv-k">Not / Hata</span><span class="kv-v" id="pairErr">Sorun yok</span></div>
+              </div>
+
+              <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; padding-top:2px">
+                <button class="btn" id="btnReconnect">Yeniden Bağlan</button>
+                <button class="btn primary" id="btnEnterStudio">Şimdilik Cihazsız Konsola Geç →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MONITORS -->
+    <section class="view view-page" id="view-monitors">
+      <div class="page-scroll">
+        <div class="page-hdr">
+          <div class="page-hdr-l">
+            <button class="btn" data-back="studio">‹ Konsola Dön</button>
+            <div>
+              <h2>Ekran Topolojisi & Canlı Yayın</h2>
+              <div class="page-sub">Yansıtılacak monitörü 2D yerleşim üzerinden seçin ve yayın kalitesini ayarlayın.</div>
+            </div>
+          </div>
+          <button class="btn" id="btnRefreshMonitors">Monitörleri Yeniden Tara</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2D Monitör Yerleşimi</div>
+          <div class="topo-canvas" id="topoCanvas"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Yayın Ayarları</div>
+            <div class="field">
+              <label>Kare Hızı (FPS)</label>
+              <div style="display:flex; gap:8px" id="fpsGroup">
+                <button class="btn" data-fps="15">15 FPS</button>
+                <button class="btn" data-fps="30">30 FPS</button>
+                <button class="btn" data-fps="60">60 FPS</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>JPEG Kalitesi (<span id="qualVal">65</span>%)</label>
+              <div class="cfader" id="qualFader">
+                <div class="cfader-track"><div class="cfader-fill" id="qualFill" style="width:60%"></div></div>
+                <div class="cfader-thumb" id="qualThumb" style="left:60%"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Maks. Genişlik</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap" id="widthGroup">
+                <button class="btn" data-w="960">960px</button>
+                <button class="btn" data-w="1280">1280px</button>
+                <button class="btn" data-w="1600">1600px</button>
+                <button class="btn" data-w="1920">1920px</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Yayın Durumu</div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">Durum</span><span class="kv-v" id="streamStatus">Beklemede</span></div>
+              <div class="kv-row"><span class="kv-k">Aktif Monitör</span><span class="kv-v" id="streamMonLabel">Ekran 1</span></div>
+              <div class="kv-row"><span class="kv-k">Gönderilen Kare</span><span class="kv-v" id="streamFrames">0</span></div>
+              <div class="kv-row"><span class="kv-k">Monitör Sayısı</span><span class="kv-v" id="streamMonCount">1</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SYSTEM & SETTINGS -->
+    <section class="view view-page" id="view-system">
+      <div class="page-scroll">
+        <div class="page-hdr">
+          <div class="page-hdr-l">
+            <button class="btn" data-back="studio">‹ Konsola Dön</button>
+            <div>
+              <h2>Sistem İzleyici, Ayarlar & Kayıtlar</h2>
+              <div class="page-sub">Canlı donanım telemetrisi, Windows başlangıç seçenekleri ve günlükler.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">İşlemci (CPU)</div>
+            <div class="metric-val" id="sysCpu">0%</div>
+            <div style="font-size:11px; color:var(--tx3)" id="sysCpuMeta">-</div>
+            <svg class="spark" id="sparkCpu" viewBox="0 0 240 50" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="card">
+            <div class="card-title">Bellek (RAM)</div>
+            <div class="metric-val" id="sysRam">0%</div>
+            <div style="font-size:11px; color:var(--tx3)" id="sysRamMeta">-</div>
+            <svg class="spark" id="sparkRam" viewBox="0 0 240 50" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="card">
+            <div class="card-title">Ekran Kartı (GPU)</div>
+            <div class="metric-val" id="sysGpu">--</div>
+            <div style="font-size:11px; color:var(--tx3)" id="sysGpuMeta">NVIDIA bulunamadı</div>
+            <div class="kv-row" style="margin-top:auto"><span class="kv-k">Çalışma Süresi</span><span class="kv-v" id="sysUptime">0s</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Ayarlar</div>
+            <div class="toggle-row">
+              <span>Windows ile Otomatik Başlat</span>
+              <button class="switch" id="swAutostart"></button>
+            </div>
+            <div class="toggle-row">
+              <span>Kapatınca Sistem Tepsisine Küçült</span>
+              <button class="switch" id="swTray"></button>
+            </div>
+            <div class="field">
+              <label>Relay Sunucu WebSocket URL</label>
+              <div style="display:flex; gap:6px">
+                <input class="input mono" id="relayUrlInput" placeholder="wss://deck.nyxvion.com/ws/agent?mode=room">
+                <button class="btn primary" id="btnSaveRelay">Kaydet</button>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px">
+              <span style="font-size:11px; color:var(--tx3)">Yeni oda kimliği / PIN üretir</span>
+              <button class="btn danger" id="btnResetIdentity">Kimliği Sıfırla</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div class="card-title">Olay Günlüğü</div>
+              <button class="btn" id="btnClearLogs" style="height:26px; padding:0 9px; font-size:11px">Temizle</button>
+            </div>
+            <div class="log-list" id="logList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FILE TRANSFER (PC <-> MOBILE) -->
+    <section class="view view-page" id="view-files">
+      <div class="page-scroll">
+        <div class="page-hdr">
+          <div class="page-hdr-l">
+            <button class="btn" data-back="studio">‹ Konsola Dön</button>
+            <div>
+              <h2>Dosya Transferi (PC ↔ Mobil)</h2>
+              <div class="page-sub">Bağlı mobil cihaza doğrudan dosya gönderin veya telefondan gelen dosyaları alın.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px">
+            <button class="btn" id="btnOpenRecvDir">İndirilenler Klasörü</button>
+            <button class="btn primary" id="btnPickSendFile">Bilgisayardan Dosya Seç</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="fileDropzone">
+          <div class="drop-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div style="font-size:14px; font-weight:600">Göndermek için dosyayı buraya sürükleyip bırakın veya tıklayın</div>
+          <div style="font-size:12px; color:var(--tx3)" id="filesHint">Maksimum dosya boyutu: 64 MB · Alınan dosyalar kaydedilir</div>
+          <div style="font-family:var(--mono); font-size:11px; color:var(--tx2); background:var(--bg0); border:1px solid var(--ln); padding:4px 10px; border-radius:6px" id="filesReceiveDir">Kayıt Klasörü: -</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div class="card-title">Transfer Geçmişi & Aktif Aktarımlar</div>
+            <button class="btn" id="btnClearTransfers" style="height:26px; padding:0 9px; font-size:11px">Listeyi Temizle</button>
+          </div>
+          <div class="tx-list" id="transferList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- REUSABLE FLOATING POPOVER -->
+<div class="popover" id="studioPopover"></div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctxMenu">
+  <button class="ctx-item" data-ctx="test"><span>Test Et</span><span class="ctx-kbd">Çift Tık</span></button>
+  <button class="ctx-item" data-ctx="copy"><span>Kopyala</span><span class="ctx-kbd">Ctrl+C</span></button>
+  <button class="ctx-item" data-ctx="paste" id="ctxPaste"><span>Yapıştır</span><span class="ctx-kbd">Ctrl+V</span></button>
+  <button class="ctx-item danger" data-ctx="clear"><span>Temizle</span><span class="ctx-kbd">Del</span></button>
+</div>
+
+<!-- NEW PROFILE MODAL -->
+<div class="modal-bg" id="profModal">
+  <div class="modal">
+    <div style="font-size:14.5px; font-weight:700">Yeni Profil Oluştur</div>
+    <div class="field">
+      <label>Profil Adı</label>
+      <input class="input" id="newProfName" placeholder="Örn: Premiere Pro, Valorant...">
+    </div>
+    <div class="field">
+      <label>Tuş Düzeni</label>
+      <button class="cselect-btn" id="newProfSizeBtn">
+        <span id="newProfSizeLbl">3 × 5 (15 Tuş)</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px">
+      <button class="btn" id="btnCancelProf">İptal</button>
+      <button class="btn primary" id="btnCreateProf">Oluştur</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHEVRON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
+
+/* DUOTONE LAYERED STUDIO ICONS */
+const ICONS = {
+  bolt: '<svg viewBox="0 0 24 24" fill="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  volume: '<svg viewBox="0 0 24 24" fill="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  paste: '<svg viewBox="0 0 24 24" fill="none"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><rect x="8" y="2" width="8" height="4" rx="1" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.9"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none"><path d="M3 7v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="13" r="4" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none"><polygon points="12 2 2 7 12 12 22 7 12 2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><polyline points="2 17 12 22 22 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><polyline points="2 12 12 17 22 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  terminal: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.9"/><polyline points="6 15 10 11 6 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="18" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><line x1="8" y1="21" x2="16" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.7"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="currentColor" stroke-width="1.7"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none"><rect x="1" y="5" width="15" height="14" rx="2.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9"/><polygon points="23 7 16 12 23 17 23 7" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.9"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  sparkles: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  coffee: '<svg viewBox="0 0 24 24" fill="none"><path d="M2 8h15v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.9"/><path d="M17 8h1.5a3.5 3.5 0 0 1 0 7H17" stroke="currentColor" stroke-width="1.9"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9"/><rect x="9" y="9" width="6" height="6" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9"/><polyline points="12 7 12 12 15.5 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+const STUDIO_COLORS = ['#e4e4e7', '#a1a1aa', '#71717a', '#22c55e', '#f59e0b', '#ef4444'];
+
+const EDGE_MODES = [
+  { id: 'titanium', label: 'Titanyum', dot: '#e4e4e7' },
+  { id: 'matte', label: 'Mat Siyah', dot: '#3f3f46' },
+  { id: 'amber', label: 'Kehribar', dot: '#f59e0b' },
+  { id: 'steel', label: 'Çelik', dot: '#94a3b8' }
+];
+
+const SURFACE_MODES = [
+  { id: 'obsidian', label: 'Mat Siyah' },
+  { id: 'carbon', label: 'Karbon Örgü' },
+  { id: 'brushed', label: 'Fırçalanmış Metal' },
+  { id: 'glass', label: 'Füme Cam' }
+];
+
+const GRID_PRESETS = [
+  { r: 2, c: 4, label: '2 × 4 (8 Tuş)' },
+  { r: 3, c: 4, label: '3 × 4 (12 Tuş)' },
+  { r: 3, c: 5, label: '3 × 5 (15 Tuş)' },
+  { r: 4, c: 5, label: '4 × 5 (20 Tuş)' },
+  { r: 4, c: 6, label: '4 × 6 (24 Tuş)' }
+];
+
+const COMMON_SHORTCUTS = [
+  { label: 'Kopyala', sub: 'Ctrl+C', keys: ['ctrl', 'c'], icon: 'copy' },
+  { label: 'Yapıştır', sub: 'Ctrl+V', keys: ['ctrl', 'v'], icon: 'paste' },
+  { label: 'Geri Al', sub: 'Ctrl+Z', keys: ['ctrl', 'z'], icon: 'undo' },
+  { label: 'Ekran Alıntısı', sub: 'Win+Shift+S', keys: ['win', 'shift', 's'], icon: 'camera' },
+  { label: 'Pencere Geç', sub: 'Alt+Tab', keys: ['alt', 'tab'], icon: 'layers' },
+  { label: 'Görev Yöneticisi', sub: 'Ctrl+Shift+Esc', keys: ['ctrl', 'shift', 'esc'], icon: 'terminal' },
+  { label: 'Masaüstü', sub: 'Win+D', keys: ['win', 'd'], icon: 'monitor' }
+];
+
+const LIBRARY = [
+  {
+    cat: 'CANLI WİDGET',
+    items: [
+      { label: 'CPU Ölçer', sublabel: 'Canlı', icon: 'cpu', color: '#e4e4e7', action: { kind: 'widget', value: 'cpu', keys: [] } },
+      { label: 'RAM Ölçer', sublabel: 'Bellek', icon: 'layers', color: '#a1a1aa', action: { kind: 'widget', value: 'ram', keys: [] } },
+      { label: 'OLED Saat', sublabel: 'Zaman', icon: 'clock', color: '#e4e4e7', action: { kind: 'widget', value: 'clock', keys: [] } },
+      { label: 'Ses Halkası', sublabel: 'Tık: Mute', icon: 'volume', color: '#f59e0b', action: { kind: 'widget', value: 'volume', keys: [] } }
+    ]
+  },
+  {
+    cat: 'MEDYA & SES',
+    items: [
+      { label: 'Oynat / Duraklat', sublabel: 'Medya', icon: 'play', color: '#22c55e', action: { kind: 'media', value: 'play_pause', keys: [] } },
+      { label: 'Sonraki Parça', sublabel: 'Next', icon: 'next', color: '#e4e4e7', action: { kind: 'media', value: 'next', keys: [] } },
+      { label: 'Önceki Parça', sublabel: 'Prev', icon: 'prev', color: '#e4e4e7', action: { kind: 'media', value: 'prev', keys: [] } },
+      { label: 'Sessize Al', sublabel: 'Mute', icon: 'mute', color: '#ef4444', action: { kind: 'media', value: 'mute', keys: [] } },
+      { label: 'Ses Artır (+5%)', sublabel: 'Vol +', icon: 'volume', color: '#e4e4e7', action: { kind: 'media', value: 'vol_up', keys: [] } },
+      { label: 'Ses Azalt (-5%)', sublabel: 'Vol -', icon: 'volume', color: '#a1a1aa', action: { kind: 'media', value: 'vol_down', keys: [] } }
+    ]
+  },
+  {
+    cat: 'SİSTEM',
+    items: [
+      { label: 'Kopyala', sublabel: 'Ctrl+C', icon: 'copy', color: '#a1a1aa', action: { kind: 'hotkey', value: '', keys: ['ctrl', 'c'] } },
+      { label: 'Yapıştır', sublabel: 'Ctrl+V', icon: 'paste', color: '#a1a1aa', action: { kind: 'hotkey', value: '', keys: ['ctrl', 'v'] } },
+      { label: 'Geri Al', sublabel: 'Ctrl+Z', icon: 'undo', color: '#a1a1aa', action: { kind: 'hotkey', value: '', keys: ['ctrl', 'z'] } },
+      { label: 'Ekran Al', sublabel: 'Win+Shift+S', icon: 'camera', color: '#e4e4e7', action: { kind: 'hotkey', value: '', keys: ['win', 'shift', 's'] } },
+      { label: 'Pencere Geç', sublabel: 'Alt+Tab', icon: 'layers', color: '#a1a1aa', action: { kind: 'hotkey', value: '', keys: ['alt', 'tab'] } },
+      { label: 'Görev Yön.', sublabel: 'Ctrl+Shift+Esc', icon: 'terminal', color: '#e4e4e7', action: { kind: 'hotkey', value: '', keys: ['ctrl', 'shift', 'esc'] } },
+      { label: 'Masaüstü', sublabel: 'Win+D', icon: 'monitor', color: '#a1a1aa', action: { kind: 'hotkey', value: '', keys: ['win', 'd'] } }
+    ]
+  },
+  {
+    cat: 'UYGULAMA & WEB',
+    items: [
+      { label: 'Not Defteri', sublabel: 'notepad', icon: 'folder', color: '#a1a1aa', action: { kind: 'app', value: 'notepad.exe', keys: [] } },
+      { label: 'Hesap Makinesi', sublabel: 'calc', icon: 'bolt', color: '#a1a1aa', action: { kind: 'app', value: 'calc.exe', keys: [] } },
+      { label: 'Nyxvion Web', sublabel: 'URL', icon: 'globe', color: '#e4e4e7', action: { kind: 'url', value: 'https://deck.nyxvion.com', keys: [] } }
+    ]
+  },
+  {
+    cat: 'OBS & YAYIN',
+    items: [
+      { label: 'Ana Sahne', sublabel: 'OBS', icon: 'video', color: '#e4e4e7', action: { kind: 'obs', value: 'Main Scene', keys: [], obs_host: 'ws://127.0.0.1:4455', obs_password: '' } },
+      { label: 'Konuşma', sublabel: 'OBS', icon: 'mic', color: '#a1a1aa', action: { kind: 'obs', value: 'Just Chatting', keys: [], obs_host: 'ws://127.0.0.1:4455', obs_password: '' } },
+      { label: 'Az Sonra', sublabel: 'BRB', icon: 'coffee', color: '#f59e0b', action: { kind: 'obs', value: 'BRB', keys: [], obs_host: 'ws://127.0.0.1:4455', obs_password: '' } },
+      { label: 'Klip Al', sublabel: 'Alt+F10', icon: 'sparkles', color: '#e4e4e7', action: { kind: 'hotkey', value: '', keys: ['alt', 'f10'] } },
+      { label: 'Mikrofon', sublabel: 'Ctrl+M', icon: 'mic', color: '#ef4444', action: { kind: 'hotkey', value: '', keys: ['ctrl', 'm'] } }
+    ]
+  },
+  {
+    cat: 'GÜÇ & METİN',
+    items: [
+      { label: 'Ekranı Kilitle', sublabel: 'Win+L', icon: 'lock', color: '#f59e0b', action: { kind: 'power', value: 'lock', keys: [] } },
+      { label: 'Uyku Modu', sublabel: 'Sleep', icon: 'coffee', color: '#a1a1aa', action: { kind: 'power', value: 'sleep', keys: [] } },
+      { label: 'Hazır Metin', sublabel: 'Snippet', icon: 'bolt', color: '#a1a1aa', action: { kind: 'text', value: 'Merhaba!', keys: [] } }
+    ]
+  }
+];
+
+let appState = null;
+let selectedSlot = 0;
+let draft = null;
+let draftDirty = false;
+let saveTimer = null;
+let recordingHotkey = false;
+let clipboardBtn = null;
+let ctxTargetSlot = 0;
+let dragPayload = null;
+let lastGridSig = '';
+let lastDeckDataSig = '';
+let lastQrSvg = '';
+let resetTimer = null;
+function safeGetStore(k, defVal) {
+  try { return window.localStorage.getItem(k) || defVal; } catch (_) { return defVal; }
+}
+function safeSetStore(k, val) {
+  try { window.localStorage.setItem(k, val); } catch (_) {}
+}
+let edgeMode = safeGetStore('nyx_edge_v2', 'titanium');
+let surfaceMode = safeGetStore('nyx_surface_v2', 'obsidian');
+let newProfSizeVal = '3x5';
+let userNavigatedManually = false;
+let prevClientsCount = 0;
+let autoEnteredStudio = false;
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function normalizeTint(hex) {
+  const low = String(hex || '#e4e4e7').toLowerCase().trim();
+  if (['#8b7cf6', '#a855f7', '#6366f1', '#ec4899', '#3b82f6', '#06b6d4', '#14b8a6'].includes(low)) {
+    return '#d4d4d8';
+  }
+  return low;
+}
+
+function hexToRgba(hex, alpha) {
+  const h = normalizeTint(hex).replace('#', '');
+  let r = 228, g = 228, b = 231;
+  if (/^[0-9a-fA-F]{6}$/.test(h)) {
+    r = parseInt(h.slice(0, 2), 16);
+    g = parseInt(h.slice(2, 4), 16);
+    b = parseInt(h.slice(4, 6), 16);
+  } else if (/^[0-9a-fA-F]{3}$/.test(h)) {
+    r = parseInt(h[0] + h[0], 16);
+    g = parseInt(h[1] + h[1], 16);
+    b = parseInt(h[2] + h[2], 16);
+  }
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function sendIpc(cmd, extra) {
+  if (window.ipc && typeof window.ipc.postMessage === 'function') {
+    window.ipc.postMessage(JSON.stringify(Object.assign({ cmd }, extra || {})));
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 2100);
+}
+
+function activeProfile() {
+  if (!appState || !appState.deck || !appState.deck.profiles || !appState.deck.profiles.length) return null;
+  return appState.deck.profiles.find(p => p.id === appState.deck.active_profile_id) || appState.deck.profiles[0];
+}
+
+/* POPOVER HELPER */
+function openPopover(anchorEl, options, activeVal, onPick) {
+  const pop = document.getElementById('studioPopover');
+  pop.innerHTML = options.map(o => `
+    <button class="pop-opt ${String(o.value) === String(activeVal) ? 'active' : ''}" data-val="${esc(o.value)}">
+      <span>${esc(o.label)}</span>
+      <span class="pop-check">${String(o.value) === String(activeVal) ? '✓' : ''}</span>
+    </button>
+  `).join('');
+  const rect = anchorEl.getBoundingClientRect();
+  pop.classList.add('open');
+  const pw = pop.offsetWidth || 195;
+  const ph = pop.offsetHeight || 160;
+  const top = (rect.bottom + ph + 8 < window.innerHeight) ? rect.bottom + 5 : Math.max(8, rect.top - ph - 5);
+  const left = Math.min(rect.left, window.innerWidth - pw - 10);
+  pop.style.top = `${top}px`;
+  pop.style.left = `${Math.max(8, left)}px`;
+  pop.querySelectorAll('.pop-opt').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      pop.classList.remove('open');
+      onPick(btn.dataset.val);
+    });
+  });
+}
+
+function closePopovers() {
+  document.getElementById('studioPopover').classList.remove('open');
+  document.getElementById('ctxMenu').classList.remove('open');
+}
+
+/* CONSOLE APPEARANCE MODES */
+function applyConsoleLook() {
+  const outer = document.getElementById('consoleOuter');
+  outer.className = 'console-outer' + (edgeMode !== 'titanium' ? ` edge-${edgeMode}` : '');
+  const em = EDGE_MODES.find(x => x.id === edgeMode) || EDGE_MODES[0];
+  document.getElementById('pillEdgeLbl').textContent = em.label;
+  document.getElementById('pillEdgeDot').style.background = em.dot;
+
+  const well = document.getElementById('keyWell');
+  well.className = 'key-well' + (surfaceMode !== 'obsidian' ? ` surf-${surfaceMode}` : '');
+  const sm = SURFACE_MODES.find(x => x.id === surfaceMode) || SURFACE_MODES[0];
+  document.getElementById('pillSurfaceLbl').textContent = sm.label;
+}
+
+/* ROTARY DIAL SVG GEOMETRY (-135deg to +135deg) */
+function polarPt(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+function describeArc(cx, cy, r, startAngle, endAngle) {
+  const span = Math.max(0.5, endAngle - startAngle);
+  const s = polarPt(cx, cy, r, startAngle);
+  const e = polarPt(cx, cy, r, endAngle);
+  const large = span > 180 ? 1 : 0;
+  return `M ${s[0].toFixed(2)} ${s[1].toFixed(2)} A ${r} ${r} 0 ${large} 1 ${e[0].toFixed(2)} ${e[1].toFixed(2)}`;
+}
+
+function renderRotaryDial() {
+  const vol = appState?.audio_volume ?? 50;
+  const muted = !!appState?.audio_muted;
+  document.getElementById('dialBaseArc').setAttribute('d', describeArc(70, 70, 57, -135, 135));
+  const endDeg = -135 + (vol / 100) * 270;
+  const glow = document.getElementById('dialGlowArc');
+  if (vol <= 0 && !muted) {
+    glow.setAttribute('d', '');
+  } else {
+    glow.setAttribute('d', describeArc(70, 70, 57, -135, Math.max(-134, endDeg)));
+  }
+  glow.setAttribute('stroke', muted ? '#ef4444' : '#e4e4e7');
+  document.getElementById('dialRotor').setAttribute('transform', `rotate(${endDeg.toFixed(1)} 70 70)`);
+  document.getElementById('dialPct').textContent = muted ? 'MUTE' : `${vol}%`;
+  const lbl = document.getElementById('dialLbl');
+  lbl.textContent = muted ? 'SESSİZ' : 'SES';
+  lbl.classList.toggle('muted', muted);
+}
+
+/* SAVE & DRAFT LOGIC */
+function setSaveBadge(status) {
+  const el = document.getElementById('saveBadge');
+  if (!el) return;
+  el.textContent = status === 'saving' ? 'Kaydediliyor...' : 'Kaydedildi';
+  el.classList.toggle('saving', status === 'saving');
+}
+
+function scheduleSave() {
+  draftDirty = true;
+  setSaveBadge('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => flushSave(), 250);
+}
+
+function flushSave() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!draftDirty || !draft) return;
+  const prof = activeProfile();
+  if (!prof) return;
+  const toSave = JSON.parse(JSON.stringify(draft));
+  toSave.slot = selectedSlot;
+  if (!toSave.label || !toSave.label.trim()) toSave.label = 'Makro';
+  if (!toSave.id) toSave.id = `btn_${prof.id}_${selectedSlot}_${Date.now() % 10000}`;
+  draftDirty = false;
+  setSaveBadge('saved');
+  sendIpc('deck_upsert', { profile_id: prof.id, button: toSave });
+}
+
+function makeEmptyDraft(slot) {
+  return {
+    slot, id: '', label: '', sublabel: '', icon: 'bolt', color: '#e4e4e7',
+    action: { kind: 'hotkey', value: '', keys: [], obs_host: 'ws://127.0.0.1:4455', obs_password: '' }
+  };
+}
+
+function loadDraftFromSlot(slot, force) {
+  if (draftDirty && !force) return;
+  const prof = activeProfile();
+  const found = prof ? prof.buttons.find(b => b.slot === slot) : null;
+  draft = found ? JSON.parse(JSON.stringify(found)) : makeEmptyDraft(slot);
+  if (!draft.action) draft.action = { kind: 'hotkey', value: '', keys: [] };
+  if (!draft.action.keys) draft.action.keys = [];
+  draftDirty = false;
+  setSaveBadge('saved');
+  renderInspector();
+}
+
+function selectSlot(slot) {
+  if (slot !== selectedSlot) {
+    flushSave();
+    recordingHotkey = false;
+  }
+  selectedSlot = slot;
+  loadDraftFromSlot(slot, true);
+  lastGridSig = '';
+  renderDeckGrid();
+}
+
+function liveTimeParts() {
+  const d = new Date();
+  return {
+    hm: `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,
+    sec: String(d.getSeconds()).padStart(2,'0')
+  };
+}
+
+function widgetInnerMarkup(btn) {
+  const kind = btn.action?.value || 'cpu';
+  const color = normalizeTint(btn.color || '#e4e4e7');
+  const wash = hexToRgba(color, 0.09);
+  let body = '';
+  if (kind === 'cpu') {
+    const val = Math.round(appState?.cpu_percent || 0);
+    const arcD = describeArc(20, 20, 14, -135, -135 + (Math.min(100, val) / 100) * 270);
+    body = `
+      <svg width="38" height="34" viewBox="0 0 40 40" style="z-index:1">
+        <path d="${describeArc(20,20,14,-135,135)}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="${arcD}" fill="none" stroke="${color}" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>
+      <span class="w-val">${val}%</span>
+      <span class="key-sub">CPU</span>
+    `;
+  } else if (kind === 'ram') {
+    const pct = Math.round(appState?.ram_percent || 0);
+    const used = (appState?.ram_used_gb || 0).toFixed(1);
+    body = `
+      <span class="w-val">${pct}%</span>
+      <div class="w-bar-bg"><div class="w-bar-fill" style="width:${pct}%; background:${color}"></div></div>
+      <span class="key-sub">${used} GB RAM</span>
+    `;
+  } else if (kind === 'clock') {
+    const tm = liveTimeParts();
+    body = `
+      <span class="w-val" style="font-size:16px">${tm.hm}</span>
+      <span class="key-sub" style="color:${color}">:${tm.sec}</span>
+      <span class="key-sub">${esc(btn.label || 'SAAT')}</span>
+    `;
+  } else {
+    const vol = appState?.audio_volume ?? 50;
+    const muted = !!appState?.audio_muted;
+    const arcD = describeArc(20, 20, 14, -135, -135 + (vol / 100) * 270);
+    body = `
+      <svg width="38" height="34" viewBox="0 0 40 40" style="z-index:1">
+        <path d="${describeArc(20,20,14,-135,135)}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="${arcD}" fill="none" stroke="${muted ? '#f0506e' : color}" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>
+      <span class="w-val">${muted ? 'MUTE' : vol + '%'}</span>
+      <span class="key-sub">SES</span>
+    `;
+  }
+  return `<span class="key-rim"></span><span class="key-wash" style="background:radial-gradient(circle at 50% 35%, ${wash}, transparent 75%)"></span>${body}`;
+}
+
+function keycapMarkup(btn, isEmpty) {
+  if (isEmpty) return '<span class="keycap-plus">+</span>';
+  if (btn.action?.kind === 'widget') return widgetInnerMarkup(btn);
+  const wash = hexToRgba(btn.color || '#e4e4e7', 0.085);
+  const ico = ICONS[btn.icon] || ICONS.bolt;
+  return `
+    <span class="key-rim"></span>
+    <span class="key-wash" style="background: radial-gradient(circle at 50% 34%, ${wash}, transparent 74%);"></span>
+    <span class="key-ico">${ico}</span>
+    <span class="key-lbl">${esc(btn.label || 'Makro')}</span>
+    <span class="key-sub">${esc(btn.sublabel || btn.action?.kind || '')}</span>
+  `;
+}
+
+/* RENDER HEADER & OLED */
+function renderTopAndOled() {
+  if (!appState) return;
+  const conn = appState.connection || 'connecting';
+  const map = { connected: 'Çevrimiçi', connecting: 'Bağlanıyor', reconnecting: 'Yeniden Bağlanıyor' };
+  const oledMap = { connected: 'CANLI', connecting: 'BAĞLANIYOR', reconnecting: 'YENİDEN' };
+
+  document.getElementById('topDot').className = 'status-dot ' + conn;
+  document.getElementById('topConnTxt').textContent = map[conn] || conn;
+  document.getElementById('topPin').textContent = appState.pin || '------';
+  document.getElementById('topClients').textContent = `${appState.clients_count || 0} cihaz`;
+
+  document.getElementById('oledDot').className = 'status-dot ' + conn;
+  document.getElementById('oledStatus').textContent = oledMap[conn] || 'HAZIR';
+  document.getElementById('oledClients').textContent = `${appState.clients_count || 0} cihaz`;
+  document.getElementById('oledPinBtn').textContent = `PIN ${appState.pin || '------'}`;
+
+  const cpu = Math.round(appState.cpu_percent || 0);
+  const ram = Math.round(appState.ram_percent || 0);
+  document.getElementById('oledCpuTxt').textContent = `${cpu}%`;
+  document.getElementById('oledCpuBar').style.width = `${cpu}%`;
+  document.getElementById('oledRamTxt').textContent = `${ram}%`;
+  document.getElementById('oledRamBar').style.width = `${ram}%`;
+  document.getElementById('oledClock').textContent = liveTimeParts().hm;
+
+  const profs = appState.deck?.profiles || [];
+  const activeId = appState.deck?.active_profile_id;
+  const sig = profs.map(p => `${p.id}:${p.name}`).join('|') + '@' + activeId;
+  const tabs = document.getElementById('topProfTabs');
+  if (tabs.dataset.sig !== sig) {
+    tabs.dataset.sig = sig;
+    tabs.innerHTML = profs.map(p => `
+      <button class="prof-tab ${p.id === activeId ? 'active' : ''}" data-pid="${esc(p.id)}">
+        <span class="prof-dot"></span><span>${esc(p.name)}</span>
+      </button>
+    `).join('');
+    tabs.querySelectorAll('.prof-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        flushSave();
+        selectedSlot = 0;
+        draftDirty = false;
+        sendIpc('deck_activate_profile', { profile_id: b.dataset.pid });
+      });
+    });
+  }
+}
+
+/* RENDER PROFILES PANE */
+function renderProfilesPane() {
+  if (!appState) return;
+  const profs = appState.deck?.profiles || [];
+  const activeId = appState.deck?.active_profile_id;
+  const pane = document.getElementById('paneProfiles');
+  pane.innerHTML = profs.map(p => `
+    <div class="prof-card ${p.id === activeId ? 'active' : ''}" data-pid="${esc(p.id)}">
+      <div class="prof-meta">
+        <div class="prof-title">${esc(p.name)}</div>
+        <div class="prof-sub">${p.rows}×${p.cols} · ${p.buttons.length}/${p.rows * p.cols} tuş</div>
+      </div>
+      <button class="icon-sm-btn danger" data-del="${esc(p.id)}" ${profs.length <= 1 ? 'disabled' : ''} title="Profili Sil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+  `).join('') + `<button class="btn" id="btnSideNewProf" style="margin-top:6px">+ Yeni Profil Oluştur</button>`;
+
+  pane.querySelectorAll('.prof-card').forEach(c => {
+    c.addEventListener('click', e => {
+      if (e.target.closest('[data-del]')) return;
+      flushSave();
+      selectedSlot = 0;
+      draftDirty = false;
+      sendIpc('deck_activate_profile', { profile_id: c.dataset.pid });
+    });
+  });
+  pane.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (profs.length <= 1) return;
+      draftDirty = false;
+      selectedSlot = 0;
+      sendIpc('deck_delete_profile', { profile_id: btn.dataset.del });
+    });
+  });
+  document.getElementById('btnSideNewProf').addEventListener('click', openProfileModal);
+}
+
+/* RENDER ACTION LIBRARY */
+function renderActionLibrary(filter) {
+  const q = (filter || '').trim().toLowerCase();
+  const root = document.getElementById('paneActions');
+  root.innerHTML = '';
+  for (const grp of LIBRARY) {
+    const items = grp.items.filter(it => !q || it.label.toLowerCase().includes(q) || it.sublabel.toLowerCase().includes(q) || grp.cat.toLowerCase().includes(q));
+    if (!items.length) continue;
+    const box = document.createElement('div');
+    box.className = 'cat-group';
+    box.innerHTML = `
+      <button class="cat-hdr"><span>${esc(grp.cat)}</span><span class="cat-hdr-r"><span>${items.length}</span><span>▾</span></span></button>
+      <div class="cat-items"></div>
+    `;
+    box.querySelector('.cat-hdr').addEventListener('click', () => box.classList.toggle('collapsed'));
+    const list = box.querySelector('.cat-items');
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'act-row';
+      row.draggable = true;
+      row.innerHTML = `
+        <span class="act-ico">${ICONS[item.icon] || ICONS.bolt}</span>
+        <span class="act-name">${esc(item.label)}</span>
+        <span class="act-hint">${esc(item.sublabel)}</span>
+      `;
+      row.addEventListener('dragstart', e => {
+        dragPayload = { type: 'preset', item };
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+      row.addEventListener('click', () => assignPresetToSlot(item, selectedSlot));
+      list.appendChild(row);
+    }
+    root.appendChild(box);
+  }
+}
+
+function assignPresetToSlot(item, slot) {
+  const prof = activeProfile();
+  if (!prof) return;
+  const nextBtn = JSON.parse(JSON.stringify(item));
+  nextBtn.slot = slot;
+  nextBtn.id = `btn_${prof.id}_${slot}_${Date.now() % 10000}`;
+  draft = nextBtn;
+  draftDirty = false;
+  setSaveBadge('saved');
+  sendIpc('deck_upsert', { profile_id: prof.id, button: nextBtn });
+  renderInspector();
+  showToast(`"${item.label}" Slot #${slot + 1}'e atandı`);
+}
+
+/* RENDER CENTER DECK GRID */
+function renderDeckGrid(forceLiveRefresh) {
+  const prof = activeProfile();
+  if (!prof) return;
+  document.getElementById('stageProfName').textContent = prof.name;
+  document.getElementById('stageKeyCount').textContent = `${prof.buttons.length} / ${prof.rows * prof.cols} tuş`;
+  document.getElementById('pillGridLbl').textContent = `${prof.rows}×${prof.cols}`;
+
+  const sig = JSON.stringify({ id: prof.id, r: prof.rows, c: prof.cols, b: prof.buttons, sel: selectedSlot });
+  const grid = document.getElementById('deckGrid');
+  if (sig === lastGridSig) {
+    if (forceLiveRefresh) {
+      // Refresh only live widget keys smoothly without rebuilding DOM
+      prof.buttons.filter(b => b.action?.kind === 'widget').forEach(b => {
+        const el = grid.querySelector(`.keycap[data-slot="${b.slot}"]`);
+        if (el) el.innerHTML = widgetInnerMarkup(b);
+      });
+    }
+    return;
+  }
+  lastGridSig = sig;
+
+  grid.style.gridTemplateColumns = `repeat(${prof.cols}, auto)`;
+  grid.classList.toggle('compact', prof.rows >= 4 || prof.cols >= 6);
+
+  const map = new Map(prof.buttons.map(b => [b.slot, b]));
+  const total = prof.rows * prof.cols;
+  if (selectedSlot >= total) selectedSlot = 0;
+
+  grid.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const btn = map.get(i);
+    const el = document.createElement('div');
+    el.className = 'keycap' + (btn ? '' : ' empty') + (i === selectedSlot ? ' selected' : '');
+    el.dataset.slot = String(i);
+    el.draggable = true;
+    el.innerHTML = keycapMarkup(btn, !btn);
+
+    el.addEventListener('click', () => selectSlot(i));
+    el.addEventListener('dblclick', () => {
+      if (btn) {
+        el.classList.remove('flash');
+        void el.offsetWidth;
+        el.classList.add('flash');
+        sendIpc('deck_test_slot', { slot: i });
+        showToast(`Çalıştırıldı: ${btn.label}`);
+      }
+    });
+    el.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      selectSlot(i);
+      openContextMenu(i, e.clientX, e.clientY);
+    });
+    el.addEventListener('dragstart', e => {
+      dragPayload = { type: 'slot', slot: i };
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      if (!dragPayload) return;
+      if (dragPayload.type === 'slot' && dragPayload.slot !== i) {
+        flushSave();
+        sendIpc('deck_move_slot', { profile_id: prof.id, from_slot: dragPayload.slot, to_slot: i });
+        selectedSlot = i;
+      } else if (dragPayload.type === 'preset') {
+        selectedSlot = i;
+        assignPresetToSlot(dragPayload.item, i);
+      }
+      dragPayload = null;
+    });
+    grid.appendChild(el);
+  }
+}
+
+/* RENDER RIGHT INSPECTOR */
+function updatePreviewOnly() {
+  if (!draft) return;
+  document.getElementById('inspPreview').innerHTML = keycapMarkup(draft, false);
+  document.getElementById('inspTitle').textContent = draft.label?.trim() || 'Boş Slot';
+}
+
+function renderInspector() {
+  if (!draft) return;
+  const prof = activeProfile();
+  document.getElementById('inspKicker').textContent = `SLOT #${selectedSlot + 1} · ${(prof?.name || 'STUDIO').toUpperCase()}`;
+  document.getElementById('fLabel').value = draft.label || '';
+  document.getElementById('fSub').value = draft.sublabel || '';
+  updatePreviewOnly();
+
+  const curKind = draft.action?.kind || 'hotkey';
+  document.querySelectorAll('#kindGrid .kind-pill').forEach(b => b.classList.toggle('active', b.dataset.kind === curKind));
+  document.querySelectorAll('#swatchRow .swatch').forEach(b => b.classList.toggle('active', b.dataset.color.toLowerCase() === normalizeTint(draft.color || '#e4e4e7')));
+  document.querySelectorAll('#iconGrid .ico-btn').forEach(b => b.classList.toggle('active', b.dataset.icon === (draft.icon || 'bolt')));
+  renderDynamicFields();
+}
+
+function renderCustomSelect(container, labelTxt, options, curVal, onPick) {
+  const curOpt = options.find(o => o.value === curVal) || options[0];
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.innerHTML = `<label>${esc(labelTxt)}</label><button class="cselect-btn"><span>${esc(curOpt?.label || '')}</span>${CHEVRON_SVG}</button>`;
+  const btn = wrap.querySelector('.cselect-btn');
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    openPopover(btn, options, curVal, val => {
+      onPick(val);
+      renderDynamicFields();
+    });
+  });
+  container.appendChild(wrap);
+}
+
+function renderDynamicFields() {
+  const kind = draft?.action?.kind || 'hotkey';
+  const area = document.getElementById('dynActionArea');
+  area.innerHTML = '';
+
+  if (kind === 'hotkey') {
+    area.innerHTML = `
+      <div class="field">
+        <label>Tuş Kombinasyonu</label>
+        <div class="hotkey-row">
+          <input class="input mono" id="fHotkeyStr" value="${esc((draft.action.keys || []).join('+'))}" placeholder="ctrl+c">
+          <button class="btn ${recordingHotkey ? 'recording' : ''}" id="btnRecKey">${recordingHotkey ? 'Bas...' : 'Kaydet'}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('fHotkeyStr').addEventListener('input', e => {
+      draft.action.keys = e.target.value.split('+').map(s => s.trim().toLowerCase()).filter(Boolean);
+      scheduleSave();
+    });
+    document.getElementById('btnRecKey').addEventListener('click', () => {
+      recordingHotkey = !recordingHotkey;
+      renderDynamicFields();
+    });
+    renderCustomSelect(
+      area,
+      'Hazır Kısayol Şablonu',
+      [{ value: '', label: 'Hızlı kısayol seç...' }, ...COMMON_SHORTCUTS.map((c, idx) => ({ value: String(idx), label: `${c.label} (${c.sub})` }))],
+      '',
+      val => {
+        if (!val) return;
+        const c = COMMON_SHORTCUTS[Number(val)];
+        if (c) {
+          draft.action.keys = c.keys.slice();
+          if (!draft.label) draft.label = c.label;
+          if (!draft.sublabel) draft.sublabel = c.sub;
+          draft.icon = c.icon;
+          renderInspector();
+          scheduleSave();
+        }
+      }
+    );
+  } else if (kind === 'media') {
+    const opts = [
+      { value: 'play_pause', label: 'Oynat / Duraklat' },
+      { value: 'next', label: 'Sonraki Parça' },
+      { value: 'prev', label: 'Önceki Parça' },
+      { value: 'stop', label: 'Durdur' },
+      { value: 'mute', label: 'Sesi Kapat / Aç' },
+      { value: 'vol_up', label: 'Ses Artır (+5%)' },
+      { value: 'vol_down', label: 'Ses Azalt (-5%)' }
+    ];
+    renderCustomSelect(area, 'Medya Komutu', opts, draft.action.value || 'play_pause', val => {
+      draft.action.value = val;
+      scheduleSave();
+    });
+  } else if (kind === 'power') {
+    const opts = [
+      { value: 'lock', label: 'Ekranı Kilitle' },
+      { value: 'sleep', label: 'Uyku Modu' },
+      { value: 'restart', label: 'Yeniden Başlat (5sn)' },
+      { value: 'shutdown', label: 'Bilgisayarı Kapat (5sn)' }
+    ];
+    renderCustomSelect(area, 'Güç İşlemi', opts, draft.action.value || 'lock', val => {
+      draft.action.value = val;
+      scheduleSave();
+    });
+  } else if (kind === 'widget') {
+    const opts = [
+      { value: 'cpu', label: 'Canlı CPU Ölçer (%)' },
+      { value: 'ram', label: 'Canlı RAM Ölçer (GB)' },
+      { value: 'clock', label: 'OLED Dijital Saat' },
+      { value: 'volume', label: 'Canlı Ses Halkası (Tık: Mute)' }
+    ];
+    renderCustomSelect(area, 'Canlı Widget Türü', opts, draft.action.value || 'cpu', val => {
+      draft.action.value = val;
+      updatePreviewOnly();
+      scheduleSave();
+    });
+  } else if (kind === 'obs') {
+    area.innerHTML = `
+      <div class="field">
+        <label>OBS Sahne Adı</label>
+        <input class="input" id="fDynVal" value="${esc(draft.action.value)}" placeholder="Main Scene">
+      </div>
+      <div class="row-2">
+        <div class="field"><label>WebSocket URL</label><input class="input mono" id="fObsHost" value="${esc(draft.action.obs_host || 'ws://127.0.0.1:4455')}"></div>
+        <div class="field"><label>Şifre</label><input class="input" type="password" id="fObsPass" value="${esc(draft.action.obs_password || '')}" placeholder="Opsiyonel"></div>
+      </div>
+    `;
+    bindDynVal();
+    document.getElementById('fObsHost').addEventListener('input', e => { draft.action.obs_host = e.target.value; scheduleSave(); });
+    document.getElementById('fObsPass').addEventListener('input', e => { draft.action.obs_password = e.target.value; scheduleSave(); });
+  } else {
+    const meta = {
+      app: ['Uygulama Yolu / Komut', 'notepad.exe veya C:\\Yol\\app.exe'],
+      url: ['Web Adresi (URL)', 'https://deck.nyxvion.com'],
+      text: ['Yazılacak Metin', 'Merhaba! Otomatik metin'],
+      sound: ['WAV Dosya Yolu', 'C:\\Windows\\Media\\chimes.wav']
+    }[kind] || ['Değer', ''];
+    area.innerHTML = `<div class="field"><label>${meta[0]}</label><input class="input mono" id="fDynVal" value="${esc(draft.action.value)}" placeholder="${meta[1]}"></div>`;
+    bindDynVal();
+  }
+}
+
+function bindDynVal() {
+  const el = document.getElementById('fDynVal');
+  if (el) el.addEventListener('input', e => { draft.action.value = e.target.value; scheduleSave(); });
+}
+
+/* SUB-VIEWS RENDER */
+function renderPairingAndMonitors() {
+  if (!appState) return;
+  if (appState.qr_svg && appState.qr_svg !== lastQrSvg) {
+    lastQrSvg = appState.qr_svg;
+    document.getElementById('qrBox').innerHTML = appState.qr_svg;
+  }
+  const pinStr = (appState.pin || '------').padEnd(6, '·');
+  document.getElementById('pinTiles').innerHTML = pinStr.split('').slice(0, 6).map(c => `<div class="pin-tile">${esc(c)}</div>`).join('');
+
+  const conn = appState.connection || 'connecting';
+  const clients = appState.clients_count || 0;
+  const connTr = { connected: 'Çevrimiçi', connecting: 'Bağlanıyor...', reconnecting: 'Yeniden Bağlanıyor...' }[conn] || conn;
+  const pStateEl = document.getElementById('pairState');
+  pStateEl.textContent = connTr;
+  pStateEl.style.color = conn === 'connected' ? 'var(--ok)' : 'var(--warn)';
+
+  const hero = document.getElementById('pairHero');
+  const heroDot = document.getElementById('pairHeroDot');
+  const heroTitle = document.getElementById('pairHeroTitle');
+  const heroSub = document.getElementById('pairHeroSub');
+  const enterBtn = document.getElementById('btnEnterStudio');
+  heroDot.className = 'status-dot ' + conn;
+  hero.classList.toggle('ready', clients > 0);
+  if (clients > 0) {
+    heroTitle.textContent = `${clients} Mobil Cihaz Bağlı`;
+    heroSub.textContent = 'Eşleştirme aktif. Kontrol konsoluna geçebilirsiniz.';
+    enterBtn.textContent = 'Konsola Dön →';
+  } else if (conn === 'connected') {
+    heroTitle.textContent = 'Mobil Cihaz Bekleniyor';
+    heroSub.textContent = 'Telefonunuzdan bağlandığınızda kontrol konsolu otomatik olarak açılır.';
+    enterBtn.textContent = 'Şimdilik Cihazsız Konsola Geç →';
+  } else {
+    heroTitle.textContent = 'Sunucuya bağlanılıyor...';
+    heroSub.textContent = 'Nyxvion odası hazırlandığında QR ve PIN otomatik oluşturulacak.';
+    enterBtn.textContent = 'Şimdilik Cihazsız Konsola Geç →';
+  }
+
+  document.getElementById('pairClients').textContent = String(clients);
+  document.getElementById('pairHost').textContent = appState.hostname;
+  document.getElementById('pairMachine').textContent = appState.machine_id;
+  document.getElementById('pairRelay').textContent = appState.relay_url;
+  const errEl = document.getElementById('pairErr');
+  errEl.textContent = appState.error || 'Sorun yok';
+  errEl.style.color = appState.error ? 'var(--err)' : 'var(--ok)';
+
+  const mons = appState.monitors || [];
+  document.getElementById('streamStatus').textContent = appState.streaming ? 'CANLI YAYINDA' : 'Beklemede';
+  document.getElementById('streamStatus').style.color = appState.streaming ? 'var(--ok)' : 'var(--tx2)';
+  document.getElementById('streamFrames').textContent = String(appState.frames_sent || 0);
+  document.getElementById('streamMonCount').textContent = String(mons.length);
+  const curMon = mons.find(m => m.index === appState.active_monitor);
+  document.getElementById('streamMonLabel').textContent = curMon ? curMon.label : `Ekran ${appState.active_monitor}`;
+  document.querySelectorAll('#fpsGroup .btn').forEach(b => b.classList.toggle('primary', Number(b.dataset.fps) === appState.stream_fps));
+  document.querySelectorAll('#widthGroup .btn').forEach(b => b.classList.toggle('primary', Number(b.dataset.w) === appState.stream_max_width));
+
+  const q = appState.stream_quality || 65;
+  const qPct = ((q - 25) / (92 - 25)) * 100;
+  document.getElementById('qualVal').textContent = String(q);
+  document.getElementById('qualFill').style.width = `${qPct}%`;
+  document.getElementById('qualThumb').style.left = `${qPct}%`;
+
+  const canvas = document.getElementById('topoCanvas');
+  if (!mons.length) {
+    canvas.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:var(--tx3)">Monitör algılanamadı</div>';
+    return;
+  }
+  const minX = Math.min(...mons.map(m => m.left)), minY = Math.min(...mons.map(m => m.top));
+  const maxX = Math.max(...mons.map(m => m.left + m.width)), maxY = Math.max(...mons.map(m => m.top + m.height));
+  const tw = Math.max(1, maxX - minX), th = Math.max(1, maxY - minY);
+  const cw = canvas.clientWidth || 720, ch = canvas.clientHeight || 240, pad = 24;
+  const sc = Math.min((cw - pad * 2) / tw, (ch - pad * 2) / th);
+  const ox = (cw - tw * sc) / 2, oy = (ch - th * sc) / 2;
+  canvas.innerHTML = '';
+  for (const m of mons) {
+    const box = document.createElement('div');
+    box.className = 'topo-mon' + (m.index === appState.active_monitor ? ' active' : '');
+    box.style.left = `${ox + (m.left - minX) * sc}px`;
+    box.style.top = `${oy + (m.top - minY) * sc}px`;
+    box.style.width = `${Math.max(72, m.width * sc - 4)}px`;
+    box.style.height = `${Math.max(46, m.height * sc - 4)}px`;
+    box.innerHTML = `<b style="font-size:13px">Ekran ${m.index}</b><span style="font-family:var(--mono);font-size:11px;color:var(--tx2)">${m.width}×${m.height}</span>`;
+    box.addEventListener('click', () => { sendIpc('stream_preset', { monitor: m.index }); showToast(`Aktif Monitör: Ekran ${m.index}`); });
+    canvas.appendChild(box);
+  }
+}
+
+function renderSpark(id, values, stroke, fill) {
+  const svg = document.getElementById(id);
+  const arr = (values && values.length) ? values : [0, 0];
+  const pts = arr.map((v, i) => `${((i / Math.max(1, arr.length - 1)) * 240).toFixed(1)},${(48 - (Math.min(100, Math.max(0, v)) / 100) * 44).toFixed(1)}`);
+  svg.innerHTML = `<polygon points="0,50 ${pts.join(' ')} 240,50" fill="${fill}"/><polyline points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+function renderSystem() {
+  if (!appState) return;
+  document.getElementById('sysCpu').textContent = `${(appState.cpu_percent || 0).toFixed(1)}%`;
+  document.getElementById('sysCpuMeta').textContent = `${appState.cpu_cores || 1} Mantıksal Çekirdek · ${appState.cpu_freq_mhz || 0} MHz`;
+  renderSpark('sparkCpu', appState.cpu_history, '#e4e4e7', 'rgba(255,255,255,0.12)');
+  document.getElementById('sysRam').textContent = `${(appState.ram_percent || 0).toFixed(1)}%`;
+  document.getElementById('sysRamMeta').textContent = `${appState.ram_used_gb || 0} / ${appState.ram_total_gb || 0} GB`;
+  renderSpark('sparkRam', appState.ram_history, '#a1a1aa', 'rgba(161,161,170,0.10)');
+  if (appState.gpu_name) {
+    document.getElementById('sysGpu').textContent = `${Math.round(appState.gpu_percent || 0)}%`;
+    document.getElementById('sysGpuMeta').textContent = `${appState.gpu_name} · ${Math.round(appState.gpu_temp || 0)}°C · ${Math.round(appState.gpu_vram_used || 0)}/${Math.round(appState.gpu_vram_total || 0)} MB`;
+  }
+  const up = appState.uptime_sec || 0;
+  document.getElementById('sysUptime').textContent = `${Math.floor(up / 3600)}s ${Math.floor((up % 3600) / 60)}d ${up % 60}sn`;
+  document.getElementById('swAutostart').classList.toggle('on', !!appState.autostart);
+  document.getElementById('swTray').classList.toggle('on', !!appState.minimize_to_tray);
+  const rInp = document.getElementById('relayUrlInput');
+  if (document.activeElement !== rInp && !rInp.dataset.dirty) rInp.value = appState.relay_url || '';
+
+  document.getElementById('logList').innerHTML = (appState.events || []).map(ev => `
+    <div class="log-row">
+      <span class="log-t">${esc(ev.time)}</span>
+      <span class="log-k ${esc(ev.kind)}">${esc(ev.kind)}</span>
+      <span>${esc(ev.detail)}</span>
+    </div>
+  `).join('') || '<div style="color:var(--tx3); padding:8px">Henüz kayıt yok</div>';
+}
+
+function openContextMenu(slot, x, y) {
+  ctxTargetSlot = slot;
+  const menu = document.getElementById('ctxMenu');
+  document.getElementById('ctxPaste').style.opacity = clipboardBtn ? '1' : '0.4';
+  menu.style.left = `${Math.min(x, window.innerWidth - 170)}px`;
+  menu.style.top = `${Math.min(y, window.innerHeight - 140)}px`;
+  menu.classList.add('open');
+}
+
+function openProfileModal() {
+  document.getElementById('newProfName').value = '';
+  document.getElementById('profModal').classList.add('open');
+  document.getElementById('newProfName').focus();
+}
+
+function switchView(name, isAuto) {
+  if (!isAuto) userNavigatedManually = true;
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
+  if (name === 'monitors') setTimeout(renderPairingAndMonitors, 20);
+}
+
+/* INIT */
+function init() {
+  applyConsoleLook();
+  renderRotaryDial();
+
+  // Frameless window drag + resize handles
+  document.querySelectorAll('.rz').forEach(el => {
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      sendIpc('win_resize', { dir: el.dataset.rz });
+    });
+  });
+  const topbar = document.getElementById('topbar');
+  topbar.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('button, input, .prof-tab, .conn-pill')) return;
+    sendIpc('win_drag');
+  });
+  topbar.addEventListener('dblclick', e => {
+    if (e.target.closest('button, input, .prof-tab, .conn-pill')) return;
+    sendIpc('win_max');
+  });
+  document.getElementById('winMin').addEventListener('click', () => sendIpc('win_min'));
+  document.getElementById('winMax').addEventListener('click', () => sendIpc('win_max'));
+  document.getElementById('winClose').addEventListener('click', () => sendIpc('win_close'));
+
+  // Swatches & Icons
+  document.getElementById('swatchRow').innerHTML = STUDIO_COLORS.map(c =>
+    `<button class="swatch" data-color="${c}" style="background:${c}"></button>`
+  ).join('');
+  document.getElementById('swatchRow').querySelectorAll('.swatch').forEach(b => {
+    b.addEventListener('click', () => {
+      if (!draft) return;
+      draft.color = b.dataset.color;
+      renderInspector();
+      scheduleSave();
+    });
+  });
+
+  document.getElementById('iconGrid').innerHTML = Object.keys(ICONS).slice(0, 18).map(k =>
+    `<button class="ico-btn" data-icon="${k}" title="${k}">${ICONS[k]}</button>`
+  ).join('');
+  document.getElementById('iconGrid').querySelectorAll('.ico-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      if (!draft) return;
+      draft.icon = b.dataset.icon;
+      renderInspector();
+      scheduleSave();
+    });
+  });
+
+  document.querySelectorAll('#kindGrid .kind-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      if (!draft) return;
+      draft.action.kind = b.dataset.kind;
+      if (b.dataset.kind === 'widget' && !['cpu', 'ram', 'clock', 'volume'].includes(draft.action.value)) {
+        draft.action.value = 'cpu';
+      }
+      renderInspector();
+      scheduleSave();
+    });
+  });
+
+  renderActionLibrary('');
+  document.getElementById('libSearch').addEventListener('input', e => renderActionLibrary(e.target.value));
+
+  document.getElementById('segActions').addEventListener('click', () => {
+    document.getElementById('segActions').classList.add('active');
+    document.getElementById('segProfiles').classList.remove('active');
+    document.getElementById('paneActions').classList.add('active');
+    document.getElementById('paneProfiles').classList.remove('active');
+    document.getElementById('sideSearchWrap').style.display = 'block';
+  });
+  document.getElementById('segProfiles').addEventListener('click', () => {
+    document.getElementById('segProfiles').classList.add('active');
+    document.getElementById('segActions').classList.remove('active');
+    document.getElementById('paneProfiles').classList.add('active');
+    document.getElementById('paneActions').classList.remove('active');
+    document.getElementById('sideSearchWrap').style.display = 'none';
+  });
+
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.nav)));
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.back)));
+  document.getElementById('topConnPill').addEventListener('click', () => switchView('pair'));
+  document.getElementById('btnEnterStudio').addEventListener('click', () => switchView('studio'));
+
+  // Dock customization pills
+  document.getElementById('pillEdge').addEventListener('click', e => {
+    e.stopPropagation();
+    openPopover(e.currentTarget, EDGE_MODES.map(m => ({ value: m.id, label: m.label })), edgeMode, val => {
+      edgeMode = val;
+      safeSetStore('nyx_edge_v2', val);
+      applyConsoleLook();
+    });
+  });
+  document.getElementById('pillSurface').addEventListener('click', e => {
+    e.stopPropagation();
+    openPopover(e.currentTarget, SURFACE_MODES.map(m => ({ value: m.id, label: m.label })), surfaceMode, val => {
+      surfaceMode = val;
+      safeSetStore('nyx_surface_v2', val);
+      applyConsoleLook();
+    });
+  });
+  document.getElementById('pillGrid').addEventListener('click', e => {
+    e.stopPropagation();
+    const prof = activeProfile();
+    const cur = prof ? `${prof.rows}x${prof.cols}` : '3x5';
+    openPopover(e.currentTarget, GRID_PRESETS.map(g => ({ value: `${g.r}x${g.c}`, label: g.label })), cur, val => {
+      const [r, c] = val.split('x').map(Number);
+      sendIpc('deck_resize', { rows: r, cols: c });
+    });
+  });
+  document.getElementById('pillPair').addEventListener('click', () => switchView('pair'));
+  document.getElementById('oledPinBtn').addEventListener('click', () => {
+    if (appState?.pin && appState.pin !== '------') { sendIpc('copy', { text: appState.pin }); showToast(`PIN kopyalandı: ${appState.pin}`); }
+  });
+
+  // Rotary Volume Dial Pointer Scrubbing + Wheel + Click Mute
+  const dial = document.getElementById('rotaryDial');
+  let dialDragging = false;
+  let dialMoved = false;
+  let dialStartY = 0;
+  let dialStartVol = 50;
+
+  dial.addEventListener('wheel', e => {
+    e.preventDefault();
+    const cur = appState?.audio_volume ?? 50;
+    const next = Math.max(0, Math.min(100, cur + (e.deltaY < 0 ? 4 : -4)));
+    if (appState) appState.audio_volume = next;
+    renderRotaryDial();
+    sendIpc('set_volume', { level: next });
+  }, { passive: false });
+
+  dial.addEventListener('pointerdown', e => {
+    dialDragging = true;
+    dialMoved = false;
+    dialStartY = e.clientY;
+    dialStartVol = appState?.audio_volume ?? 50;
+    dial.setPointerCapture(e.pointerId);
+  });
+  dial.addEventListener('pointermove', e => {
+    if (!dialDragging) return;
+    const dy = dialStartY - e.clientY;
+    if (Math.abs(dy) > 3) dialMoved = true;
+    if (!dialMoved) return;
+    const next = Math.max(0, Math.min(100, Math.round(dialStartVol + dy * 0.65)));
+    if (appState) appState.audio_volume = next;
+    renderRotaryDial();
+    sendIpc('set_volume', { level: next });
+  });
+  dial.addEventListener('pointerup', e => {
+    if (!dialDragging) return;
+    dialDragging = false;
+    if (!dialMoved) sendIpc('mute');
+  });
+
+  document.getElementById('btnPrev').addEventListener('click', () => sendIpc('media', { action: 'prev' }));
+  document.getElementById('btnPlay').addEventListener('click', () => sendIpc('media', { action: 'play_pause' }));
+  document.getElementById('btnNext').addEventListener('click', () => sendIpc('media', { action: 'next' }));
+
+  // Inspector Label/Sublabel & Test/Clear
+  document.getElementById('fLabel').addEventListener('input', e => { if (draft) { draft.label = e.target.value; updatePreviewOnly(); scheduleSave(); } });
+  document.getElementById('fSub').addEventListener('input', e => { if (draft) { draft.sublabel = e.target.value; updatePreviewOnly(); scheduleSave(); } });
+  document.getElementById('btnTestSlot').addEventListener('click', () => {
+    flushSave();
+    sendIpc('deck_test_slot', { slot: selectedSlot });
+    showToast(`Slot #${selectedSlot + 1} tetiklendi`);
+  });
+  document.getElementById('btnClearSlot').addEventListener('click', () => {
+    const prof = activeProfile();
+    if (!prof) return;
+    clearTimeout(saveTimer);
+    draftDirty = false;
+    setSaveBadge('saved');
+    sendIpc('deck_delete_slot', { profile_id: prof.id, slot: selectedSlot });
+    draft = makeEmptyDraft(selectedSlot);
+    renderInspector();
+    showToast(`Slot #${selectedSlot + 1} temizlendi`);
+  });
+
+  // Custom JPEG Quality Fader
+  const qFader = document.getElementById('qualFader');
+  let qDrag = false;
+  const scrubQuality = clientX => {
+    const rect = qFader.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const q = Math.round(25 + ratio * (92 - 25));
+    document.getElementById('qualVal').textContent = String(q);
+    document.getElementById('qualFill').style.width = `${ratio * 100}%`;
+    document.getElementById('qualThumb').style.left = `${ratio * 100}%`;
+    sendIpc('stream_preset', { quality: q });
+  };
+  qFader.addEventListener('pointerdown', e => { qDrag = true; qFader.setPointerCapture(e.pointerId); scrubQuality(e.clientX); });
+  qFader.addEventListener('pointermove', e => { if (qDrag) scrubQuality(e.clientX); });
+  qFader.addEventListener('pointerup', () => { qDrag = false; });
+
+  // Sub-pages controls
+  document.getElementById('btnRefreshPin').addEventListener('click', () => { sendIpc('refresh_pin'); showToast('Yeni PIN talep edildi'); });
+  document.getElementById('btnReconnect').addEventListener('click', () => { sendIpc('reconnect'); showToast('Yeniden bağlanılıyor...'); });
+  document.getElementById('btnCopyUrl').addEventListener('click', () => {
+    if (appState?.pair_url) { sendIpc('copy', { text: appState.pair_url }); showToast('Link kopyalandı'); }
+  });
+  document.getElementById('pinTiles').addEventListener('click', () => {
+    if (appState?.pin && appState.pin !== '------') { sendIpc('copy', { text: appState.pin }); showToast(`PIN kopyalandı: ${appState.pin}`); }
+  });
+
+  document.getElementById('btnRefreshMonitors').addEventListener('click', () => sendIpc('refresh_monitors'));
+  document.querySelectorAll('#fpsGroup .btn').forEach(b => b.addEventListener('click', () => sendIpc('stream_preset', { fps: Number(b.dataset.fps) })));
+  document.querySelectorAll('#widthGroup .btn').forEach(b => b.addEventListener('click', () => sendIpc('stream_preset', { max_width: Number(b.dataset.w) })));
+  document.getElementById('swAutostart').addEventListener('click', () => sendIpc('autostart', { enabled: !appState?.autostart }));
+  document.getElementById('swTray').addEventListener('click', () => sendIpc('minimize_to_tray', { enabled: !appState?.minimize_to_tray }));
+  document.getElementById('relayUrlInput').addEventListener('input', e => { e.target.dataset.dirty = '1'; });
+  document.getElementById('btnSaveRelay').addEventListener('click', () => {
+    const inp = document.getElementById('relayUrlInput');
+    inp.dataset.dirty = '';
+    sendIpc('set_relay_url', { url: inp.value.trim() });
+    showToast('Relay adresi güncellendi');
+  });
+  document.getElementById('btnResetIdentity').addEventListener('click', e => {
+    const btn = e.target;
+    if (btn.dataset.confirm === '1') {
+      btn.dataset.confirm = '';
+      btn.textContent = 'Kimliği Sıfırla';
+      sendIpc('reset_identity');
+      showToast('Kimlik sıfırlandı');
+    } else {
+      btn.dataset.confirm = '1';
+      btn.textContent = 'Emin misin? Tekrar Tıkla';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = 'Kimliği Sıfırla'; }, 3500);
+    }
+  });
+  document.getElementById('btnClearLogs').addEventListener('click', () => sendIpc('clear_logs'));
+
+  // File Transfer Controls & Drag/Drop
+  document.getElementById('btnPickSendFile').addEventListener('click', () => sendIpc('pick_send_file'));
+  document.getElementById('btnOpenRecvDir').addEventListener('click', () => sendIpc('open_receive_folder'));
+  document.getElementById('btnClearTransfers').addEventListener('click', () => sendIpc('clear_transfers'));
+
+  const dz = document.getElementById('fileDropzone');
+  dz.addEventListener('click', () => sendIpc('pick_send_file'));
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', async e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (!files.length) return;
+    for (const f of files) {
+      if (f.size > 24 * 1024 * 1024) {
+        showToast(`${f.name}: Sürükle-bırak 24 MB sınırı (64 MB için "Dosya Seç" kullanın)`);
+        continue;
+      }
+      const buf = new Uint8Array(await f.arrayBuffer());
+      let bin = '';
+      const step = 0x8000;
+      for (let i = 0; i < buf.length; i += step) {
+        bin += String.fromCharCode.apply(null, buf.subarray(i, i + step));
+      }
+      sendIpc('send_file_bytes', { name: f.name, data_b64: btoa(bin) });
+    }
+  });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  // Modal & Popover
+  document.getElementById('btnTopNewProf').addEventListener('click', openProfileModal);
+  document.getElementById('btnCancelProf').addEventListener('click', () => document.getElementById('profModal').classList.remove('open'));
+  document.getElementById('newProfSizeBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    openPopover(e.currentTarget, GRID_PRESETS.map(g => ({ value: `${g.r}x${g.c}`, label: g.label })), newProfSizeVal, val => {
+      newProfSizeVal = val;
+      const f = GRID_PRESETS.find(g => `${g.r}x${g.c}` === val);
+      document.getElementById('newProfSizeLbl').textContent = f ? f.label : val;
+    });
+  });
+  document.getElementById('btnCreateProf').addEventListener('click', () => {
+    const name = document.getElementById('newProfName').value.trim() || 'Yeni Profil';
+    const [r, c] = newProfSizeVal.split('x').map(Number);
+    document.getElementById('profModal').classList.remove('open');
+    draftDirty = false;
+    selectedSlot = 0;
+    sendIpc('deck_create_profile', { name, rows: r, cols: c });
+  });
+
+  document.getElementById('ctxMenu').querySelectorAll('.ctx-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const act = item.dataset.ctx;
+      closePopovers();
+      const prof = activeProfile();
+      if (!prof) return;
+      const existing = prof.buttons.find(b => b.slot === ctxTargetSlot);
+      if (act === 'test' && existing) {
+        sendIpc('deck_test_slot', { slot: ctxTargetSlot });
+        showToast(`Çalıştırıldı: ${existing.label}`);
+      } else if (act === 'copy' && existing) {
+        clipboardBtn = JSON.parse(JSON.stringify(existing));
+        showToast(`Kopyalandı: ${existing.label}`);
+      } else if (act === 'paste' && clipboardBtn) {
+        assignPresetToSlot(clipboardBtn, ctxTargetSlot);
+      } else if (act === 'clear') {
+        draftDirty = false;
+        sendIpc('deck_delete_slot', { profile_id: prof.id, slot: ctxTargetSlot });
+        if (ctxTargetSlot === selectedSlot) {
+          draft = makeEmptyDraft(selectedSlot);
+          renderInspector();
+        }
+        showToast(`Slot #${ctxTargetSlot + 1} temizlendi`);
+      }
+    });
+  });
+
+  window.addEventListener('click', e => {
+    if (!e.target.closest('#studioPopover, #ctxMenu')) closePopovers();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (recordingHotkey && draft) {
+      e.preventDefault();
+      e.stopPropagation();
+      const k = e.key.toLowerCase();
+      if (['control', 'shift', 'alt', 'meta'].includes(k)) return;
+      const mods = [];
+      if (e.ctrlKey) mods.push('ctrl');
+      if (e.altKey) mods.push('alt');
+      if (e.shiftKey) mods.push('shift');
+      if (e.metaKey) mods.push('win');
+      mods.push(k === 'escape' ? 'esc' : k === ' ' ? 'space' : k);
+      draft.action.keys = mods;
+      if (!draft.sublabel) draft.sublabel = mods.join('+');
+      recordingHotkey = false;
+      renderInspector();
+      scheduleSave();
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (!document.getElementById('view-studio').classList.contains('active')) return;
+    const prof = activeProfile();
+    if (!prof) return;
+    const existing = prof.buttons.find(b => b.slot === selectedSlot);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && existing) {
+      clipboardBtn = JSON.parse(JSON.stringify(existing));
+      showToast(`Kopyalandı: ${existing.label}`);
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && clipboardBtn) {
+      assignPresetToSlot(clipboardBtn, selectedSlot);
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && existing) {
+      draftDirty = false;
+      sendIpc('deck_delete_slot', { profile_id: prof.id, slot: selectedSlot });
+      draft = makeEmptyDraft(selectedSlot);
+      renderInspector();
+      showToast(`Slot #${selectedSlot + 1} temizlendi`);
+    }
+  }, true);
+
+  // Live 1s clock tick for OLED companion screen + any clock widget keys
+  setInterval(() => {
+    document.getElementById('oledClock').textContent = liveTimeParts().hm;
+    const prof = activeProfile();
+    if (prof && prof.buttons.some(b => b.action?.kind === 'widget' && b.action?.value === 'clock')) {
+      renderDeckGrid(true);
+    }
+  }, 1000);
+}
+
+function formatBytes(n) {
+  const b = Number(n || 0);
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function renderFiles() {
+  if (!appState) return;
+  document.getElementById('filesReceiveDir').textContent = `Kayıt Klasörü: ${appState.receive_dir || '-'}`;
+  const c = appState.clients_count || 0;
+  document.getElementById('filesHint').textContent = c > 0
+    ? `Bağlı cihaz: ${c} · Maksimum dosya boyutu: 64 MB`
+    : 'Dosya göndermek için önce mobil cihaz bağlayın · Maks. 64 MB';
+
+  const list = document.getElementById('transferList');
+  const items = appState.transfers || [];
+  if (!items.length) {
+    list.innerHTML = '<div style="color:var(--tx3); padding:10px; text-align:center">Henüz dosya transferi yok.</div>';
+    return;
+  }
+  list.innerHTML = items.map(t => {
+    const isRx = t.direction === 'receive';
+    const stText = t.status === 'completed' ? 'Tamamlandı' : t.status === 'error' ? (t.error || 'Hata') : t.status === 'canceled' ? 'İptal' : `%${t.percent}`;
+    const barCls = t.status === 'error' ? 'err' : t.status === 'completed' ? 'ok' : '';
+    return `
+      <div class="tx-row">
+        <span class="tx-dir ${isRx ? 'receive' : ''}">${isRx ? 'GELEN' : 'GİDEN'}</span>
+        <div style="min-width:0">
+          <div class="tx-name" title="${esc(t.saved_path)}">${esc(t.name)}</div>
+          <div class="tx-meta">${formatBytes(t.transferred_bytes)} / ${formatBytes(t.size_bytes)} · ${esc(t.peer)} · ${esc(t.time)}</div>
+        </div>
+        <div class="tx-prog">
+          <div style="font-family:var(--mono); font-size:11px; color:${t.status === 'error' ? 'var(--err)' : t.status === 'completed' ? 'var(--ok)' : 'var(--tx2)'}; text-align:right">${esc(stText)}</div>
+          <div class="tx-bar-bg"><div class="tx-bar-fill ${barCls}" style="width:${t.percent}%"></div></div>
+        </div>
+        <div style="display:flex; gap:6px">
+          ${t.status === 'completed' && t.saved_path ? `<button class="btn" style="height:26px; padding:0 9px; font-size:11px" data-open-file="${esc(t.saved_path)}">Aç</button>` : ''}
+          ${isRx ? `<button class="btn" style="height:26px; padding:0 9px; font-size:11px" data-open-dir="1">Klasör</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  list.querySelectorAll('[data-open-file]').forEach(b => {
+    b.addEventListener('click', () => sendIpc('open_transfer_file', { path: b.dataset.openFile }));
+  });
+  list.querySelectorAll('[data-open-dir]').forEach(b => {
+    b.addEventListener('click', () => sendIpc('open_receive_folder'));
+  });
+}
+
+/* GLOBAL RUST STATE HOOK */
+window.applyState = function(nextState) {
+  const prevProfile = appState?.deck?.active_profile_id;
+  appState = nextState;
+  const clients = appState.clients_count || 0;
+  const onPairView = document.getElementById('view-pair').classList.contains('active');
+
+  if (clients > 0 && !autoEnteredStudio && !userNavigatedManually && onPairView) {
+    autoEnteredStudio = true;
+    switchView('studio', true);
+    showToast('Mobil cihaz bağlandı — Konsol açıldı');
+  } else if (prevClientsCount === 0 && clients > 0 && onPairView) {
+    switchView('studio', true);
+    showToast(`${clients} mobil cihaz bağlandı`);
+  }
+  prevClientsCount = clients;
+
+  const deckSig = JSON.stringify(appState.deck);
+  renderTopAndOled();
+  renderRotaryDial();
+  renderDeckGrid(true);
+  if (deckSig !== lastDeckDataSig) {
+    renderProfilesPane();
+  }
+  if (!draft || prevProfile !== appState.deck?.active_profile_id || (!draftDirty && deckSig !== lastDeckDataSig)) {
+    loadDraftFromSlot(selectedSlot, true);
+  }
+  lastDeckDataSig = deckSig;
+  renderPairingAndMonitors();
+  renderSystem();
+  renderFiles();
+};
+
+init();
+sendIpc('ready');
+</script>
+</body>
+</html>
