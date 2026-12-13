@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  Download,
   KeyRound,
   Laptop,
   QrCode,
@@ -11,6 +12,9 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+
+const DEFAULT_EXE_URL =
+  'https://github.com/knewg63/Nyxvion-Deck/releases/download/pc/NyxvionDecks.exe';
 
 function extractPairPayload(rawValue) {
   const clean = String(rawValue || '').trim();
@@ -210,8 +214,17 @@ export function PairingView({ onPair, onQuickBrowserTest, onBackToSite, error, l
                 <span>Kamera ile QR Okut</span>
               </button>
 
-              <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#6c6c78]">PC kurulu değil mi?</span>
+              <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                <a
+                  href={DEFAULT_EXE_URL}
+                  download="NyxvionDecks.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-medium text-[#ececee] hover:text-white inline-flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>NyxvionDecks.exe İndir</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => setShowDemoQr((v) => !v)}

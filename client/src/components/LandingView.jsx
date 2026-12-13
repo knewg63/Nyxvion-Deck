@@ -572,15 +572,16 @@ export function LandingView({
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={onQuickBrowserTest}
-                  disabled={connecting}
+                <a
+                  href={downloadUrls.exe}
+                  download="NyxvionDecks.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-primary inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[14px] whitespace-nowrap"
                 >
-                  <span>{connecting ? 'Konsol Açılıyor...' : 'Tarayıcıda Hemen Dene'}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>NyxvionDecks.exe İndir</span>
+                </a>
 
                 <button
                   type="button"
@@ -589,6 +590,16 @@ export function LandingView({
                 >
                   <QrCode className="h-4 w-4 text-[#8b8b96]" aria-hidden="true" />
                   <span>QR / PIN ile Eşleştir</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onQuickBrowserTest}
+                  disabled={connecting}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/[0.12] bg-[#0e0e11]/90 px-4 text-[13.5px] font-medium text-[#d4d4d8] transition-colors hover:border-white/[0.26] hover:bg-[#141418] hover:text-white whitespace-nowrap cursor-pointer disabled:opacity-40"
+                >
+                  <span>{connecting ? 'Konsol Açılıyor...' : 'Tarayıcıda Dene'}</span>
+                  <ArrowRight className="h-4 w-4 text-[#8b8b96]" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -675,6 +686,7 @@ export function LandingView({
                 <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={downloadUrls.exe}
+                    download="NyxvionDecks.exe"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13.5px] whitespace-nowrap"
@@ -682,15 +694,15 @@ export function LandingView({
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>NyxvionDecks.exe İndir</span>
                   </a>
-                  <button
-                    type="button"
-                    onClick={onOpenAgentSetup || onQuickBrowserTest}
-                    disabled={connecting}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#111114] px-4 text-[13px] font-medium text-[#ececee] transition-colors hover:border-white/[0.24] whitespace-nowrap cursor-pointer"
+                  <a
+                    href="https://github.com/knewg63/Nyxvion-Deck"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#111114] px-4 text-[13px] font-medium text-[#ececee] transition-colors hover:border-white/[0.24] whitespace-nowrap"
                   >
-                    <Terminal className="h-3.5 w-3.5 text-[#8b8b96]" aria-hidden="true" />
-                    <span>Kurulum Paneli</span>
-                  </button>
+                    <span>Açık Kaynak (GitHub)</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#8b8b96]" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
